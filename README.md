@@ -6,7 +6,7 @@ A clickable prototype of Pocketful: save links, notes and images to read, cook, 
 
 ## What you can try
 
-- Landing page, sign-up and log-in (simulated), or "Try the demo account"
+- Landing page, sign-up and log-in (simulated), including one-tap "Continue with Google / Apple" (simulated, no real accounts used), or "Try the demo account"
 - A library that sorts each save into a category using keyword rules
 - Item pages with images (up to 6, with a cover image), notes and a checklist
 - Reminders with an inbox, plus optional browser notifications

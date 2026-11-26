@@ -387,6 +387,27 @@ dialog.lightbox{max-width:min(980px,calc(100vw - 32px));padding:14px}
 dialog.lightbox[open]{display:grid;gap:10px}
 .lightbox img{max-height:72vh;width:100%;object-fit:contain;border-radius:10px;background:var(--bg)}
 .lb-top,.lb-nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+/* simulated Google / Apple sign-in */
+.sso{display:grid;gap:10px}
+.sso-btn{width:100%;padding:11px 14px;font-weight:600;gap:10px}
+.sso-btn svg{flex:none}
+dialog.sso-dlg{max-width:420px}
+.sso-head{display:flex;align-items:center;gap:10px}
+.sso-head h2{margin:0;font-size:22px}
+.sim-note{font-size:13px;background:var(--due-bg);color:var(--due);padding:8px 12px;border-radius:10px;margin:12px 0 14px}
+.acct-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.acct-list button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer}
+.acct-list button:hover{border-color:var(--accent);background:var(--soft)}
+.acct-list button>span:last-child{display:grid;min-width:0}
+.acct-list small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.avatar.sm{width:34px;height:34px;flex:none;font-size:14px}
+.sso-form{display:grid;gap:12px}
+.sso-form .row{margin-top:4px}
+.check-row{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.check-row input{margin-top:3px;width:17px;height:17px;accent-color:var(--accent);flex:none}
+.check-row span{display:grid;gap:2px}
+.check-row small{color:var(--muted);font-size:13px}
+@media (max-width:480px){.mk-head .wrap>.btn.primary{display:none}}
 </style>
 <style>[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
@@ -698,6 +719,15 @@ pt:{"img.title":"Imagens","img.add":"Adicionar imagens","img.hint":"Fotos, print
 "comp.hint":"Se organiza sozinho. Mude a categoria de qualquer cartão se errar. Solte ou cole imagens em qualquer lugar deste quadro.","comp.hintList":"Novos itens vão para “{list}” e são organizados por categoria. Solte ou cole imagens em qualquer lugar deste quadro."}
 };
 for(const l in I18N_PATCH)Object.assign(I18N[l],I18N_PATCH[l]);
+const I18N_SSO={
+en:{"sso.google":"Continue with Google","sso.apple":"Continue with Apple","sso.orEmail":"or use your email","sso.title":"Sign in with {provider}","sso.sim":"Prototype: this is a simulated sign-in. No real {provider} account is used and nothing is sent anywhere.","sso.choose":"Choose an account","sso.another":"Use another account","sso.name":"Name","sso.email":"Email","sso.hide":"Hide my email","sso.hideHint":"Pocketful gets a private relay address instead of your real email.","sso.continue":"Continue","sso.cancel":"Cancel","sso.welcomeBack":"Welcome back, {name}.","err.useSso":"This account uses {provider} sign-in. Choose “Continue with {provider}” above.","acct.signedInWith":"Signed in with","acct.methodEmail":"Email and password"},
+fr:{"sso.google":"Continuer avec Google","sso.apple":"Continuer avec Apple","sso.orEmail":"ou utilisez votre e-mail","sso.title":"Se connecter avec {provider}","sso.sim":"Prototype : connexion simulée. Aucun vrai compte {provider} n'est utilisé et rien n'est envoyé.","sso.choose":"Choisissez un compte","sso.another":"Utiliser un autre compte","sso.name":"Nom","sso.email":"E-mail","sso.hide":"Masquer mon e-mail","sso.hideHint":"Pocketful reçoit une adresse relais privée au lieu de votre vrai e-mail.","sso.continue":"Continuer","sso.cancel":"Annuler","sso.welcomeBack":"Bon retour, {name}.","err.useSso":"Ce compte utilise la connexion {provider}. Choisissez « Continuer avec {provider} » ci-dessus.","acct.signedInWith":"Connecté avec","acct.methodEmail":"E-mail et mot de passe"},
+es:{"sso.google":"Continuar con Google","sso.apple":"Continuar con Apple","sso.orEmail":"o usa tu correo","sso.title":"Iniciar sesión con {provider}","sso.sim":"Prototipo: es un inicio de sesión simulado. No se usa ninguna cuenta real de {provider} y no se envía nada.","sso.choose":"Elige una cuenta","sso.another":"Usar otra cuenta","sso.name":"Nombre","sso.email":"Correo electrónico","sso.hide":"Ocultar mi correo","sso.hideHint":"Pocketful recibe una dirección de reenvío privada en lugar de tu correo real.","sso.continue":"Continuar","sso.cancel":"Cancelar","sso.welcomeBack":"Hola de nuevo, {name}.","err.useSso":"Esta cuenta usa el inicio de sesión de {provider}. Elige «Continuar con {provider}» arriba.","acct.signedInWith":"Sesión iniciada con","acct.methodEmail":"Correo y contraseña"},
+de:{"sso.google":"Weiter mit Google","sso.apple":"Weiter mit Apple","sso.orEmail":"oder mit deiner E-Mail","sso.title":"Mit {provider} anmelden","sso.sim":"Prototyp: Das ist eine simulierte Anmeldung. Es wird kein echtes {provider}-Konto verwendet und nichts gesendet.","sso.choose":"Konto auswählen","sso.another":"Anderes Konto verwenden","sso.name":"Name","sso.email":"E-Mail","sso.hide":"E-Mail-Adresse verbergen","sso.hideHint":"Pocketful bekommt eine private Weiterleitungsadresse statt deiner echten E-Mail.","sso.continue":"Weiter","sso.cancel":"Abbrechen","sso.welcomeBack":"Willkommen zurück, {name}.","err.useSso":"Dieses Konto nutzt die Anmeldung mit {provider}. Wähle oben „Weiter mit {provider}“.","acct.signedInWith":"Angemeldet mit","acct.methodEmail":"E-Mail und Passwort"},
+pt:{"sso.google":"Continuar com o Google","sso.apple":"Continuar com a Apple","sso.orEmail":"ou use seu e-mail","sso.title":"Entrar com {provider}","sso.sim":"Protótipo: este login é simulado. Nenhuma conta real ({provider}) é usada e nada é enviado.","sso.choose":"Escolha uma conta","sso.another":"Usar outra conta","sso.name":"Nome","sso.email":"E-mail","sso.hide":"Ocultar meu e-mail","sso.hideHint":"O Pocketful recebe um endereço de encaminhamento privado em vez do seu e-mail real.","sso.continue":"Continuar","sso.cancel":"Cancelar","sso.welcomeBack":"Que bom te ver de novo, {name}.","err.useSso":"Esta conta usa login com {provider}. Use o botão {provider} acima.","acct.signedInWith":"Conectado com","acct.methodEmail":"E-mail e senha"}
+};
+for(const l in I18N_SSO)Object.assign(I18N[l],I18N_SSO[l]);
+
 
 /* ================= data & helpers ================= */
 const CATS=[
@@ -719,6 +749,9 @@ const ICON_LIST=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 const ICON_SHARE=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12v8h16v-8M12 3v12M7 8l5-5 5 5"/></svg>`;
 const ICON_IMG=`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>`;
 const MAX_IMG=6;
+const ICON_G=`<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+const ICON_APPLE=`<svg width="17" height="18" viewBox="0 0 384 512" aria-hidden="true" fill="currentColor"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>`;
+const provName=p=>p==="google"?"Google":"Apple";
 const ICON_GLOBE=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`;
 
 /* storage: localStorage with in-memory fallback */
@@ -941,6 +974,8 @@ function viewAuth(mode,err){
     <h1>${sign?t("auth.signupTitle"):t("auth.loginTitle")}</h1>
     <p class="hint">${ui.afterLogin&&!sign?t("auth.continueHint"):sign?t("auth.signupHint"):t("auth.loginHint")}</p>
     ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}
+    <div class="sso"><button class="btn sso-btn" type="button" data-act="sso" data-p="google">${ICON_G}${t("sso.google")}</button><button class="btn sso-btn" type="button" data-act="sso" data-p="apple">${ICON_APPLE}${t("sso.apple")}</button></div>
+    <div class="divider">${t("sso.orEmail")}</div>
     ${sign?`<label class="field">${t("auth.name")}<input id="f-name" name="name" autocomplete="name" required></label>`:""}
     <label class="field">${t("auth.email")}<input id="f-email" name="email" type="email" autocomplete="email" required></label>
     <label class="field">${t("auth.password")}<input id="f-pw" name="pw" type="password" autocomplete="${sign?"new-password":"current-password"}" required ${sign?'minlength="6"':""}></label>
@@ -949,7 +984,37 @@ function viewAuth(mode,err){
     <div class="divider">${t("auth.or")}</div>
     <button class="btn" type="button" data-act="demo">${t("auth.useDemo")}</button>
     <p class="hint" style="text-align:center">${sign?`${t("auth.haveAccount")} <a href="#login">${t("nav.login")}</a>`:`${t("auth.newHere")} <a href="#signup">${t("auth.createLink")}</a>`}</p>
-  </form></section>`;
+  </form></section>
+  <dialog id="ssoDlg" class="sso-dlg" aria-labelledby="ssoT"></dialog>`;
+}
+let ssoP="google";
+function openSso(p,fresh){
+  ssoP=p;const prov=provName(p);const d=$("#ssoDlg");if(!d)return;
+  const known=Object.values(users()).filter(u=>u.provider===p);
+  const form=fresh||!known.length;
+  d.innerHTML=`<div class="sso-head">${p==="google"?ICON_G:ICON_APPLE}<h2 id="ssoT">${esc(t("sso.title",{provider:prov}))}</h2></div>
+    <p class="sim-note">${esc(t("sso.sim",{provider:prov}))}</p>
+    ${form?`<form data-form="sso" class="sso-form" novalidate>
+      <p class="err" id="ssoErr" role="alert" hidden></p>
+      <label class="field">${t("sso.name")}<input id="sso-name" name="name" autocomplete="name"></label>
+      <label class="field">${t("sso.email")}<input id="sso-email" name="email" type="email" autocomplete="email"></label>
+      ${p==="apple"?`<label class="check-row"><input type="checkbox" id="sso-hide" name="hide"><span><b>${t("sso.hide")}</b><small>${t("sso.hideHint")}</small></span></label>`:""}
+      <div class="row"><button class="btn" type="button" data-act="ssoclose">${t("sso.cancel")}</button><button class="btn primary" type="submit">${t("sso.continue")}</button></div>
+    </form>`:`<p class="lbl">${t("sso.choose")}</p>
+    <ul class="acct-list">${known.map(u=>`<li><button type="button" data-act="ssopick" data-e="${esc(u.email)}"><span class="avatar sm">${esc((u.name||"?").charAt(0).toUpperCase())}</span><span><b>${esc(u.name)}</b><small>${esc(u.email)}</small></span></button></li>`).join("")}
+      <li><button type="button" data-act="ssonew"><span class="avatar sm">+</span><span><b>${t("sso.another")}</b></span></button></li></ul>
+    <div class="row"><button class="btn" type="button" data-act="ssoclose">${t("sso.cancel")}</button></div>`}`;
+  if(!d.open)d.showModal();
+  (d.querySelector("input")||d.querySelector(".acct-list button"))?.focus();
+}
+function ssoFinish(u,isNew){
+  const seedBox=$("#f-seed");const seed=isNew&&(seedBox?seedBox.checked:true);
+  $("#ssoDlg")?.close();
+  sset("pf:session",u.email);S.user=null;loadUser();
+  if(seed){seedFor();save()}
+  toast(isNew?t("toast.welcome",{name:u.name}):t("sso.welcomeBack",{name:u.name}));
+  const to=ui.afterLogin||"app";ui.afterLogin=null;
+  if(location.hash.slice(1)===to)route();else location.hash=to;
 }
 
 function doSignup(f){
@@ -957,7 +1022,7 @@ function doSignup(f){
   if(!name)return viewAuth("signup",t("err.name"));
   if(!/^\S+@\S+\.\S+$/.test(email))return viewAuth("signup",t("err.email"));
   if(pw.length<6)return viewAuth("signup",t("err.pw"));
-  const us=users();if(us[email])return viewAuth("signup",t("err.exists"));
+  const us=users();if(us[email])return viewAuth("signup",us[email].provider&&!us[email].pw?t("err.useSso",{provider:provName(us[email].provider)}):t("err.exists"));
   us[email]={name,email,pw,created:Date.now()};sset("pf:users",us);
   const seed=f.seed.checked;
   sset("pf:session",email);S.user=null;loadUser();
@@ -967,6 +1032,7 @@ function doSignup(f){
 }
 function doLogin(f){
   const email=f.email.value.trim().toLowerCase(),pw=f.pw.value;const u=users()[email];
+  if(u&&u.provider&&!u.pw)return viewAuth("login",t("err.useSso",{provider:provName(u.provider)}));
   if(!u||u.pw!==pw)return viewAuth("login",t("err.login"));
   sset("pf:session",email);S.user=null;loadUser();
   const to=ui.afterLogin||"app";ui.afterLogin=null;
@@ -1245,6 +1311,7 @@ function viewAccount(){
       <form class="panel" data-form="profile"><h3>${t("acct.profile")}</h3>
         <label class="field">${t("acct.name")}<input id="a-name" name="name" value="${esc(u.name)}"></label>
         <label class="field">${t("acct.email")}<input id="a-email" value="${esc(u.email)}" disabled></label>
+        <dl class="kv"><dt>${t("acct.signedInWith")}</dt><dd>${u.provider?provName(u.provider):t("acct.methodEmail")}</dd></dl>
         ${acctMsg.profile?`<p class="ok" role="status">${t("acct.profileSaved")}</p>`:""}
         <div class="cta-row"><button class="btn primary" type="submit">${t("acct.saveProfile")}</button><button class="btn" type="button" data-act="logout">${t("acct.logout")}</button></div>
       </form>
@@ -1314,7 +1381,7 @@ function rerenderKeep(){const y=scrollY;route(true);scrollTo(0,y)}
 
 /* ================= events (delegated) ================= */
 root.addEventListener("click",async e=>{
-  if(e.target.id==="lightbox"){e.target.close();return}
+  if(e.target.id==="lightbox"||e.target.id==="ssoDlg"){e.target.close();return}
   if(ui.inbox&&!e.target.closest(".inbox")&&!e.target.closest('[data-act="inbox"]')){ui.inbox=false;renderInbox()}
   const a=e.target.closest("[data-act]");if(!a)return;
   const act=a.dataset.act,id=a.dataset.id;
@@ -1322,6 +1389,10 @@ root.addEventListener("click",async e=>{
   switch(act){
     case "scroll":document.getElementById(a.dataset.to)?.scrollIntoView({behavior:"smooth"});break;
     case "demo":doDemo();break;
+    case "sso":openSso(a.dataset.p,false);break;
+    case "ssonew":openSso(ssoP,true);break;
+    case "ssoclose":$("#ssoDlg")?.close();break;
+    case "ssopick":{const u=users()[a.dataset.e];if(u)ssoFinish(u,false);break}
     case "status":ui.status=a.dataset.v;renderLib();break;
     case "cat":ui.cat=a.dataset.v;if(ui.list){location.hash="app"}else renderLib();break;
     case "newlist":ui.newList=!ui.newList;renderRail();break;
@@ -1406,6 +1477,16 @@ root.addEventListener("submit",e=>{
   switch(k){
     case "signup":doSignup(f);break;
     case "login":doLogin(f);break;
+    case "sso":{
+      const er=$("#ssoErr");const fail=m=>{er.textContent=m;er.hidden=false};
+      const name=f.name.value.trim();let email=f.email.value.trim().toLowerCase();
+      if(!name)return fail(t("err.name"));
+      if(!/^\S+@\S+\.\S+$/.test(email))return fail(t("err.email"));
+      const us=users();
+      if(f.hide?.checked&&!us[email])email=Math.random().toString(36).slice(2,12)+"@privaterelay.appleid.com";
+      let u=us[email];const isNew=!u;
+      if(!u){u={name,email,provider:ssoP,created:Date.now()};us[email]=u;sset("pf:users",us)}
+      ssoFinish(u,isNew);break}
     case "save":doSave();break;
     case "newlist":{const n=$("#newListName").value.trim();if(!n)return;const l={id:uid("l"),name:n,shared:false,shareId:uid("x")};S.db.lists.push(l);save();ui.newList=false;location.hash="list-"+l.id;break}
     case "rename":{const n=$("#renameIn").value.trim();if(n){curList().name=n;save()}ui.renaming=false;renderLib();break}
