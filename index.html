@@ -1,0 +1,1429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocketful</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: marketing pages are a single calm column; the app is a sticky top bar, a category/collection rail on the left and cards in a grid. Detail pages split into content + action sidebar. */
+:root{
+  --bg:#F2F3F8; --surface:#FFFFFF; --ink:#171E36; --muted:#5B6382; --line:#DCE0EC;
+  --accent:#2D47D6; --accent-ink:#FFFFFF; --soft:#E6EAFB;
+  --due:#9A4A00; --due-bg:#FFEFD6; --done:#1D7348; --done-bg:#E2F4EA; --danger:#B42318; --danger-bg:#FDE7E4;
+  --shadow:0 1px 2px rgba(23,30,54,.06),0 4px 14px rgba(23,30,54,.06);
+  --scrim:rgba(10,14,30,.45);
+  --display:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif;
+  --body:'Figtree',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1324;--surface:#181D33;--ink:#E9ECF8;--muted:#9AA2C2;--line:#2A3150;
+    --accent:#8C9DFF;--accent-ink:#0F1324;--soft:#232B52;--due:#FFC27A;--due-bg:#3A2A14;
+    --done:#7FD6A6;--done-bg:#16352A;--danger:#FF9B8F;--danger-bg:#3D1C19;--shadow:0 1px 2px rgba(0,0,0,.3);--scrim:rgba(0,0,0,.6);color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1324;--surface:#181D33;--ink:#E9ECF8;--muted:#9AA2C2;--line:#2A3150;
+  --accent:#8C9DFF;--accent-ink:#0F1324;--soft:#232B52;--due:#FFC27A;--due-bg:#3A2A14;
+  --done:#7FD6A6;--done-bg:#16352A;--danger:#FF9B8F;--danger-bg:#3D1C19;--shadow:0 1px 2px rgba(0,0,0,.3);--scrim:rgba(0,0,0,.6);color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{text-wrap:balance}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;width:100%}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.big{padding:12px 20px;font-size:16px;border-radius:12px}
+.btn.ghost{background:none;border-color:transparent}
+.btn.ghost:hover{background:var(--soft)}
+.btn.danger{color:var(--danger);border-color:var(--danger-bg)}
+.btn.danger.solid{background:var(--danger);color:var(--surface);border-color:var(--danger)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:4px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--done-bg);border-color:var(--done);color:var(--done);font-weight:600}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.due{background:var(--due-bg);color:var(--due)}
+.pill.done{background:var(--done-bg);color:var(--done)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo svg{stroke:var(--accent-ink)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand b{font-family:var(--display);font-size:24px;letter-spacing:-.01em}
+.brand{flex:none}
+
+/* marketing */
+.mk-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.mk-head .wrap{display:flex;align-items:center;gap:8px;padding-block:12px;flex-wrap:wrap}
+.mk-head nav{display:flex;gap:2px;margin-left:16px}
+.hero{padding-block:clamp(36px,7vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,5vw,60px);align-items:center}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--accent);margin:0 0 12px}
+.hero h1{font-family:var(--display);font-size:clamp(36px,5.6vw,62px);line-height:1.02;letter-spacing:-.025em;margin:0 0 18px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lede{font-size:18px;color:var(--muted);max-width:34em;margin:0 0 24px}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);display:grid;gap:12px;min-width:0}
+.demo-input{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:14px;color:var(--muted);min-width:0}
+.demo-input span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demo-input b{background:var(--accent);color:var(--accent-ink);padding:4px 10px;border-radius:8px;font-size:13px}
+.demo-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px;font-size:13px;min-width:0}
+.mini b{font-size:14px}
+.mini .row1{display:flex;gap:6px;align-items:center;color:var(--muted);font-weight:600;font-size:12px}
+.mini.wide{grid-column:1/-1;background:var(--due-bg);border-color:transparent}
+.mini.wide .row1{color:var(--due)}
+.band{padding-block:clamp(40px,6vw,72px)}
+.band.alt{background:var(--surface);border-block:1px solid var(--line)}
+.band h2{font-family:var(--display);font-size:clamp(26px,3.4vw,38px);letter-spacing:-.015em;margin:0 0 8px;line-height:1.1}
+.band .sub{color:var(--muted);margin:0 0 28px;max-width:40em}
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.feature{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.band.alt .feature{background:var(--bg)}
+.feature h3{margin:0;font-size:18px}
+.feature p{margin:0;color:var(--muted)}
+.feature .tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:grid;gap:6px;align-content:start}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:800;font-size:15px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.steps b{font-size:17px}
+.steps span{color:var(--muted)}
+.closing{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:28px}
+.closing h2{color:var(--accent-ink);margin:0}
+.closing .btn{background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink)}
+footer.ft{padding-block:28px;color:var(--muted);font-size:13px}
+footer.ft .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* auth */
+.auth{min-height:calc(100vh - 80px);display:grid;place-items:center;padding-block:40px}
+.auth-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;width:100%;max-width:420px;box-shadow:var(--shadow);display:grid;gap:14px}
+.auth-card h1{font-family:var(--display);font-size:28px;margin:0}
+.field{display:grid;gap:5px;font-size:14px;font-weight:600}
+.field input,.field textarea,.field select{font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.err{color:var(--danger);background:var(--danger-bg);padding:8px 12px;border-radius:10px;font-size:14px;margin:0}
+.ok{color:var(--done);background:var(--done-bg);padding:8px 12px;border-radius:10px;font-size:14px;margin:0}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* app shell */
+.app-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.app-head .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.app-head .brand b{font-size:22px}
+.search{flex:1 1 200px;max-width:380px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-left:auto;min-width:0}
+.head-right{display:flex;gap:6px;align-items:center;margin-left:auto}
+.search+.head-right{margin-left:0}
+.iconbtn{position:relative;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--ink);text-decoration:none}
+.iconbtn:hover{border-color:var(--accent)}
+.iconbtn svg{stroke:currentColor}
+.badge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--danger);color:var(--surface);font-size:11px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;display:grid;place-items:center;text-decoration:none;border:1px solid var(--line)}
+.inbox{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:62px;width:min(380px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(10,14,30,.18);z-index:25;overflow:hidden}
+.inbox-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.inbox-h b{font-family:var(--display);font-size:17px}
+.inbox ul{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}
+.inbox li button{display:grid;gap:2px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;cursor:pointer}
+.inbox li button:hover{background:var(--soft)}
+.inbox li.unread button{background:var(--soft)}
+.inbox li small{color:var(--muted);font-size:12px}
+.inbox .empty{padding:24px 14px;color:var(--muted);text-align:center;font-size:14px}
+.page{padding-block:18px 56px}
+.page>.wrap{display:grid;gap:18px}
+
+.composer{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;gap:10px}
+.composer-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.composer input[type=text]{flex:1 1 280px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
+.file-label{cursor:pointer}
+.file-label input{position:absolute;width:1px;height:1px;opacity:0}
+.preview{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.preview img{height:40px;border-radius:6px}
+.drop{outline:2px dashed var(--accent);outline-offset:-6px}
+
+.layout{display:grid;grid-template-columns:210px 1fr;gap:24px;align-items:start}
+nav.rail{display:grid;gap:3px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
+.rail h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 4px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.rail h2 button{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:2px 4px}
+.cat-btn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 10px;border-radius:9px;cursor:pointer;text-align:left;text-decoration:none;color:var(--ink)}
+.cat-btn:hover{background:var(--soft)}
+.cat-btn[aria-pressed="true"],.cat-btn[aria-current="page"]{background:var(--soft);font-weight:600}
+.cat-btn .n{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cat-btn svg{flex:none;stroke:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;border:0;background:none;padding:6px 8px;cursor:pointer;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.newlist{display:flex;gap:6px;padding:4px 0}
+.newlist input{flex:1;min-width:0;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px}
+
+main.main{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;min-width:0}
+.section-h{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.section-h h2{font-family:var(--display);font-size:22px;margin:0}
+.section-h .meta{color:var(--muted);font-size:13px}
+.section-h .tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.banner{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner .btn{margin-left:auto}
+.upnext{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.up{flex:0 0 auto;min-width:220px;max-width:280px;background:var(--due-bg);color:var(--ink);border-radius:12px;padding:10px 12px;display:grid;gap:2px;text-decoration:none}
+.up b{font-weight:600}
+.up small{color:var(--due);font-weight:700}
+.up span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);min-width:0}
+.card.is-done{opacity:.72}
+.card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cat-select{border:0;background:var(--bg);border-radius:999px;padding:3px 8px;font-size:12px;font-weight:600;cursor:pointer}
+.card h3{font-size:16px;margin:0;line-height:1.3;overflow-wrap:anywhere}
+.card h3 a{color:var(--ink);text-decoration:none}
+.card h3 a:hover{text-decoration:underline;text-decoration-color:var(--accent)}
+.src{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.thumb{width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.mini-check{margin:0;padding:0;list-style:none;font-size:13px;display:grid;gap:2px}
+.mini-check li{display:flex;gap:6px;align-items:baseline}
+.mini-check li.t{color:var(--muted);text-decoration:line-through}
+.mini-check li::before{content:"";width:10px;height:10px;border:1.5px solid var(--muted);border-radius:3px;flex:none;transform:translateY(1px)}
+.mini-check li.t::before{background:var(--done);border-color:var(--done)}
+.listtags{display:flex;gap:4px;flex-wrap:wrap}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.actions .end{margin-left:auto}
+.empty-state{color:var(--muted);padding:36px 16px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.inline-form{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.inline-form input{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--danger-bg);color:var(--danger);padding:8px 12px;border-radius:10px;font-size:14px}
+
+/* detail */
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-weight:500;width:max-content}
+.back:hover{color:var(--accent)}
+.detail{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:16px;min-width:0}
+.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;font-weight:700}
+.title-in{font-family:var(--display);font-weight:700;font-size:clamp(24px,3vw,32px);border:1px solid transparent;border-radius:10px;padding:4px 8px;margin-left:-9px;background:none;width:calc(100% + 9px);line-height:1.15}
+.title-in:hover,.title-in:focus{border-color:var(--line);background:var(--bg)}
+.saved-flag{font-size:12px;color:var(--done);font-weight:600;margin-left:auto;transition:opacity .3s}
+.big-thumb{width:100%;max-height:420px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.check li{display:flex;align-items:center;gap:8px}
+.check input[type=checkbox]{width:18px;height:18px;accent-color:var(--done);flex:none}
+.check input[type=text]{flex:1;min-width:0;border:1px solid transparent;border-radius:8px;padding:5px 8px;background:none}
+.check input[type=text]:hover,.check input[type=text]:focus{border-color:var(--line);background:var(--bg)}
+.check li.t input[type=text]{text-decoration:line-through;color:var(--muted)}
+.check .x{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:6px}
+.check .x:hover{color:var(--danger);background:var(--danger-bg)}
+.side{display:grid;gap:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
+.side .panel{gap:10px;padding:16px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.date-in{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.lists-check{display:grid;gap:6px}
+.lists-check label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.lists-check input{width:17px;height:17px;accent-color:var(--accent)}
+.done-btn{width:100%;padding:11px;font-weight:600}
+.done-btn[aria-pressed="true"]{background:var(--done-bg);color:var(--done);border-color:var(--done)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+
+/* account */
+.acct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.acct .panel h3{margin:0;font-family:var(--display);font-size:19px}
+.acct .full{grid-column:1/-1}
+.daybox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daybox output{font-weight:700;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:10px;background:var(--soft);min-width:11em;text-align:center}
+.mono{width:100%;height:160px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+
+/* shared */
+.shared-hero{padding-block:28px 8px}
+.shared-hero h1{font-family:var(--display);font-size:clamp(30px,4.6vw,46px);margin:4px 0 6px;letter-spacing:-.02em}
+
+/* toast + dialog */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);z-index:40;max-width:calc(100vw - 32px)}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;white-space:nowrap}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);max-width:520px;width:calc(100% - 32px);padding:22px}
+dialog::backdrop{background:var(--scrim)}
+dialog h2{font-family:var(--display);margin:0 0 6px}
+.switch{display:flex;gap:10px;align-items:center;font-weight:600;margin:14px 0;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+.linkbox{display:flex;gap:6px;flex-wrap:wrap}
+.linkbox input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:flex-end}
+
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr}
+  .detail{grid-template-columns:1fr}
+  .side{position:static}
+  .acct{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav.rail{min-width:0}
+  nav.rail{position:static;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .rail h2,.rail .newlist,.rail .rail-hide{display:none}
+  .cat-btn{width:auto;flex:none;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+  .cat-btn .n{margin-left:4px}
+  .seg{flex:none;min-width:190px}
+  .features,.steps{grid-template-columns:1fr}
+  .mk-head nav{display:none}
+  .mk-head .wrap>.brand{margin-right:auto}
+  .app-head .wrap{flex-wrap:wrap}
+  .app-head .search{order:3;flex-basis:100%;max-width:none;margin-left:0}
+  .head-right,.search+.head-right{margin-left:auto}
+  .inbox{top:112px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Colour themes: muted palettes, each with light and dark values */
+:root[data-palette="slate"]{--bg:#F2F3F7;--surface:#FFFFFF;--ink:#1D243B;--muted:#535D80;--line:#CBCFDE;--accent:#3F56B5;--accent-ink:#FFFFFF;--soft:#E6E9F5}
+.sw[data-p="slate"]{--sw:#3F56B5;--sw2:#E6E9F5}
+:root[data-palette="sage"]{--bg:#F1F4F1;--surface:#FFFFFF;--ink:#1F292F;--muted:#57666A;--line:#CCD2D5;--accent:#4D7A60;--accent-ink:#FFFFFF;--soft:#E8EEEA}
+.sw[data-p="sage"]{--sw:#4D7A60;--sw2:#E8EEEA}
+:root[data-palette="clay"]{--bg:#F7F2EF;--surface:#FFFFFF;--ink:#2C252B;--muted:#6C5E64;--line:#D5CFD2;--accent:#A35D45;--accent-ink:#FFFFFF;--soft:#F3EAE7}
+.sw[data-p="clay"]{--sw:#A35D45;--sw2:#F3EAE7}
+:root[data-palette="plum"]{--bg:#F5F1F5;--surface:#FFFFFF;--ink:#262334;--muted:#625B72;--line:#D1CED8;--accent:#7B5080;--accent-ink:#FFFFFF;--soft:#EEE8EE}
+.sw[data-p="plum"]{--sw:#7B5080;--sw2:#EEE8EE}
+:root[data-palette="teal"]{--bg:#EEF4F4;--surface:#FFFFFF;--ink:#1A2832;--muted:#4F636F;--line:#C9D1D7;--accent:#2E6F73;--accent-ink:#FFFFFF;--soft:#E4ECED}
+.sw[data-p="teal"]{--sw:#2E6F73;--sw2:#E4ECED}
+:root[data-palette="ochre"]{--bg:#F6F3EA;--surface:#FFFFFF;--ink:#282625;--muted:#65615A;--line:#D2D0CE;--accent:#87661F;--accent-ink:#FFFFFF;--soft:#EFEBE2}
+.sw[data-p="ochre"]{--sw:#87661F;--sw2:#EFEBE2}
+:root[data-palette="rose"]{--bg:#F7F0F2;--surface:#FFFFFF;--ink:#2B232F;--muted:#6B5B6C;--line:#D4CED6;--accent:#9E5065;--accent-ink:#FFFFFF;--soft:#F2E8EB}
+.sw[data-p="rose"]{--sw:#9E5065;--sw2:#F2E8EB}
+:root[data-palette="graphite"]{--bg:#F2F2F4;--surface:#FFFFFF;--ink:#1F2330;--muted:#565C6C;--line:#CCCED6;--accent:#4B5366;--accent-ink:#FFFFFF;--soft:#E8E9EB}
+.sw[data-p="graphite"]{--sw:#4B5366;--sw2:#E8E9EB}
+@media (prefers-color-scheme:dark){
+:root[data-palette="slate"]:not([data-theme="light"]){--bg:#10131F;--surface:#1D202B;--ink:#E9EBF2;--muted:#9CA4C1;--line:#2F323C;--accent:#9DABEB;--accent-ink:#10131F;--soft:#2C3148}
+:root:not([data-theme="light"]) .sw[data-p="slate"]{--sw:#9DABEB;--sw2:#2C3148}
+:root[data-palette="sage"]:not([data-theme="light"]){--bg:#0F1612;--surface:#1C231F;--ink:#E9EBF2;--muted:#9DACB2;--line:#2E3431;--accent:#9FCBB0;--accent-ink:#0F1612;--soft:#2C3A32}
+:root:not([data-theme="light"]) .sw[data-p="sage"]{--sw:#9FCBB0;--sw2:#2C3A32}
+:root[data-palette="clay"]:not([data-theme="light"]){--bg:#18120F;--surface:#251F1C;--ink:#E9EBF2;--muted:#AEA3AA;--line:#36312E;--accent:#E5A991;--accent-ink:#18120F;--soft:#413029}
+:root:not([data-theme="light"]) .sw[data-p="clay"]{--sw:#E5A991;--sw2:#413029}
+:root[data-palette="plum"]:not([data-theme="light"]){--bg:#161118;--surface:#231E25;--ink:#E9EBF2;--muted:#A9A2BB;--line:#343036;--accent:#CFA6D3;--accent-ink:#161118;--soft:#3B2F3D}
+:root:not([data-theme="light"]) .sw[data-p="plum"]{--sw:#CFA6D3;--sw2:#3B2F3D}
+:root[data-palette="teal"]:not([data-theme="light"]){--bg:#0E1617;--surface:#1B2324;--ink:#E9EBF2;--muted:#99ABB8;--line:#2D3435;--accent:#8FC9C9;--accent-ink:#0E1617;--soft:#283A3B}
+:root:not([data-theme="light"]) .sw[data-p="teal"]{--sw:#8FC9C9;--sw2:#283A3B}
+:root[data-palette="ochre"]:not([data-theme="light"]){--bg:#16130C;--surface:#232019;--ink:#E9EBF2;--muted:#ACA8A4;--line:#34322C;--accent:#DCBF78;--accent-ink:#16130C;--soft:#3E3522}
+:root:not([data-theme="light"]) .sw[data-p="ochre"]{--sw:#DCBF78;--sw2:#3E3522}
+:root[data-palette="rose"]:not([data-theme="light"]){--bg:#181014;--surface:#251D21;--ink:#E9EBF2;--muted:#AEA2B3;--line:#362F33;--accent:#E3A3B3;--accent-ink:#181014;--soft:#412D34}
+:root:not([data-theme="light"]) .sw[data-p="rose"]{--sw:#E3A3B3;--sw2:#412D34}
+:root[data-palette="graphite"]:not([data-theme="light"]){--bg:#121318;--surface:#1F2025;--ink:#E9EBF2;--muted:#A2A8BA;--line:#313236;--accent:#B6BECD;--accent-ink:#121318;--soft:#33353C}
+:root:not([data-theme="light"]) .sw[data-p="graphite"]{--sw:#B6BECD;--sw2:#33353C}
+}
+:root[data-theme="dark"][data-palette="slate"]{--bg:#10131F;--surface:#1D202B;--ink:#E9EBF2;--muted:#9CA4C1;--line:#2F323C;--accent:#9DABEB;--accent-ink:#10131F;--soft:#2C3148}
+:root[data-theme="dark"] .sw[data-p="slate"]{--sw:#9DABEB;--sw2:#2C3148}
+:root[data-theme="dark"][data-palette="sage"]{--bg:#0F1612;--surface:#1C231F;--ink:#E9EBF2;--muted:#9DACB2;--line:#2E3431;--accent:#9FCBB0;--accent-ink:#0F1612;--soft:#2C3A32}
+:root[data-theme="dark"] .sw[data-p="sage"]{--sw:#9FCBB0;--sw2:#2C3A32}
+:root[data-theme="dark"][data-palette="clay"]{--bg:#18120F;--surface:#251F1C;--ink:#E9EBF2;--muted:#AEA3AA;--line:#36312E;--accent:#E5A991;--accent-ink:#18120F;--soft:#413029}
+:root[data-theme="dark"] .sw[data-p="clay"]{--sw:#E5A991;--sw2:#413029}
+:root[data-theme="dark"][data-palette="plum"]{--bg:#161118;--surface:#231E25;--ink:#E9EBF2;--muted:#A9A2BB;--line:#343036;--accent:#CFA6D3;--accent-ink:#161118;--soft:#3B2F3D}
+:root[data-theme="dark"] .sw[data-p="plum"]{--sw:#CFA6D3;--sw2:#3B2F3D}
+:root[data-theme="dark"][data-palette="teal"]{--bg:#0E1617;--surface:#1B2324;--ink:#E9EBF2;--muted:#99ABB8;--line:#2D3435;--accent:#8FC9C9;--accent-ink:#0E1617;--soft:#283A3B}
+:root[data-theme="dark"] .sw[data-p="teal"]{--sw:#8FC9C9;--sw2:#283A3B}
+:root[data-theme="dark"][data-palette="ochre"]{--bg:#16130C;--surface:#232019;--ink:#E9EBF2;--muted:#ACA8A4;--line:#34322C;--accent:#DCBF78;--accent-ink:#16130C;--soft:#3E3522}
+:root[data-theme="dark"] .sw[data-p="ochre"]{--sw:#DCBF78;--sw2:#3E3522}
+:root[data-theme="dark"][data-palette="rose"]{--bg:#181014;--surface:#251D21;--ink:#E9EBF2;--muted:#AEA2B3;--line:#362F33;--accent:#E3A3B3;--accent-ink:#181014;--soft:#412D34}
+:root[data-theme="dark"] .sw[data-p="rose"]{--sw:#E3A3B3;--sw2:#412D34}
+:root[data-theme="dark"][data-palette="graphite"]{--bg:#121318;--surface:#1F2025;--ink:#E9EBF2;--muted:#A2A8BA;--line:#313236;--accent:#B6BECD;--accent-ink:#121318;--soft:#33353C}
+:root[data-theme="dark"] .sw[data-p="graphite"]{--sw:#B6BECD;--sw2:#33353C}
+
+/* language + appearance controls */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lang-sel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:0 4px 0 10px;background:var(--surface);color:var(--muted);height:38px}
+.lang-sel select{border:0;background:none;padding:6px 4px;cursor:pointer;color:var(--ink);font-size:14px;max-width:11em}
+.lang-sel:focus-within{border-color:var(--accent)}
+.appear{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px}
+.field-group{display:grid;gap:8px;align-content:start;justify-items:start}
+.field-group.wide{grid-column:1/-1}
+.field-group .seg{min-width:260px}
+.lbl{font-size:14px;font-weight:600}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px;background:var(--surface);cursor:pointer;font-size:14px}
+.sw i{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--sw) 0 55%,var(--sw2) 55%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw:hover{border-color:var(--accent)}
+.sw[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);font-weight:600}
+.sub-h{font-family:var(--display);font-size:18px;margin:0}
+.mk-head .lang-sel{margin-left:auto}
+.mk-head nav{margin-right:0}
+@media (max-width:760px){
+  .hide-sm{display:none}
+  .appear{grid-template-columns:minmax(0,1fr)}
+  .field-group .seg{min-width:0;width:100%}
+  .mk-head .wrap>.brand{margin-right:0}
+  .lang-sel select{max-width:7.5em}
+}
+/* images */
+.cover{position:relative}
+.cover a{display:block}
+.more-img{position:absolute;right:8px;bottom:8px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;opacity:.88}
+.preview{flex-wrap:wrap;gap:10px}
+.pimg{position:relative;display:inline-block}
+.pimg img{height:52px;width:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.pimg-x{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:2px solid var(--surface);background:var(--ink);color:var(--bg);font-size:10px;cursor:pointer;display:grid;place-items:center;padding:0}
+.imgs{display:grid;gap:10px;border-radius:12px}
+.imgs.drop{outline:2px dashed var(--accent);outline-offset:6px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gimg{margin:0;position:relative;display:grid;gap:6px;align-content:start;min-width:0}
+.gopen{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in;background:var(--bg);display:block;aspect-ratio:4/3;width:100%;max-width:100%}
+.gopen img{width:100%;height:100%;object-fit:cover;display:block}
+.gimg.is-cover .gopen{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.cover-pill{position:absolute;top:8px;left:8px;background:var(--accent);color:var(--accent-ink)}
+.gtools{display:flex;gap:4px;flex-wrap:wrap}
+.chip.sm{font-size:12px;padding:3px 9px}
+.add-img{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--muted);position:relative}
+.add-img:hover,.add-img:focus-within{border-color:var(--accent);color:var(--accent)}
+.add-img.big{padding:24px 18px}
+.add-img input{position:absolute;width:1px;height:1px;opacity:0}
+.add-img span{display:grid;gap:2px}
+.add-img b{color:var(--ink);font-weight:600}
+.add-img small{font-size:13px;color:var(--muted)}
+.add-img svg{flex:none;stroke:currentColor}
+dialog.lightbox{max-width:min(980px,calc(100vw - 32px));padding:14px}
+dialog.lightbox[open]{display:grid;gap:10px}
+.lightbox img{max-height:72vh;width:100%;object-fit:contain;border-radius:10px;background:var(--bg)}
+.lb-top,.lb-nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+</style>
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script>
+/* ================= translations ================= */
+const I18N={
+en:{
+"nav.features":"Features","nav.how":"How it works","nav.login":"Log in","nav.getStarted":"Get started","nav.openLibrary":"Open my library","lang.label":"Language",
+"hero.eyebrow":"Save it now · do it later","hero.title":"All the things you meant to [come back to], in one pocket.",
+"hero.lede":"Paste a TikTok recipe, an Instagram café, a product link or a screenshot. Pocketful sorts it, keeps the useful bits, and reminds you when it's time.",
+"hero.create":"Create a free account","hero.demo":"Try the demo account","hero.note":"Prototype: accounts and saves are stored in this browser only.",
+"demo.today":"Today · reminder","demo.c1s":"Recipes · 1 of 4 ingredients ticked","demo.c2s":"In “Lisbon trip”","demo.c3s":"£120 · wait for a sale","demo.c5s":"No equipment","demo.aria":"Example of Pocketful sorting saves",
+"feat.h":"Built for the “I'll look at it later” pile","feat.sub":"Most saves die in a camera roll or a bookmarks folder. Pocketful turns them into a list you'll actually work through.",
+"feat.1h":"It sorts itself","feat.1p":"Every link, note or screenshot lands in the right category: recipes, places, things to watch, read, buy or try. Wrong guess? Change it in one tap.",
+"feat.2h":"Every save, with the useful bits","feat.2p":"Open any save to edit its title and notes and keep a checklist: ingredients to buy, opening hours, where to stream it.",
+"feat.3h":"Reminders that show up","feat.3p":"Pick a day, or tap “This weekend”. On the day it lands in your reminders inbox, and as a browser notification if you turn those on.",
+"feat.4h":"Collections you can share","feat.4p":"Group saves into lists like “Lisbon trip” or “Weeknight dinners”, then share a read-only link with whoever's coming along.",
+"how.h":"How it works","how.sub":"Three steps, and the second one happens without you.",
+"how.1b":"Save","how.1s":"Paste a link, type an idea, or drop in a screenshot.","how.2b":"It gets sorted","how.2s":"Pocketful picks the category and pulls out a title and details like price.","how.3b":"Do it","how.3s":"Get reminded, tick it off, and see what's done: “Made it”, “Been there”, “Watched”.",
+"closing.h":"Empty the pile, one save at a time.","closing.btn":"Get started free",
+"footer.1":"Pocketful prototype · your saves stay in this browser","footer.2":"Export your saves any time from your account page.",
+"auth.signupTitle":"Create your account","auth.loginTitle":"Welcome back","auth.signupHint":"Free while it's a prototype. Your saves stay in this browser.","auth.loginHint":"Log in to see your saves.","auth.continueHint":"Log in to keep going.",
+"auth.name":"Your name","auth.email":"Email","auth.password":"Password","auth.seed":"Start with example saves to explore","auth.createBtn":"Create account","auth.loginBtn":"Log in","auth.or":"or","auth.useDemo":"Use the demo account","auth.haveAccount":"Already have an account?","auth.newHere":"New here?","auth.createLink":"Create an account",
+"err.name":"Add your name.","err.email":"Enter a valid email address, like you@example.com.","err.pw":"Use a password of at least 6 characters.","err.exists":"There's already an account with that email. Log in instead.","err.login":"That email and password don't match. Check them or create an account.",
+"toast.welcome":"Welcome, {name}. Your library is ready.",
+"app.search":"Search your saves","app.inboxAria":"Reminders inbox, {n} unread","app.account":"Your account",
+"inbox.title":"Reminders","inbox.readAll":"Mark all read","inbox.due":"due {date}","inbox.new":"New","inbox.empty":"No reminders yet. Set a reminder date on any save and it shows up here on the day.",
+"comp.placeholder":"Paste a link, or type an idea… e.g. “try the new ramen place on 5th”","comp.aria":"Link or note to save","comp.screenshot":"Add screenshot","comp.save":"Save",
+"comp.hint":"It sorts itself. Change the category on any card if it guesses wrong. Drop or paste a screenshot anywhere in this box.","comp.hintList":"New saves go into “{list}” and get sorted into a category. Drop or paste a screenshot anywhere in this box.",
+"comp.attached":"{name} attached","comp.remove":"Remove","comp.empty":"Paste a link, type an idea, or add a screenshot first.",
+"rail.show":"Show","rail.todo":"To do","rail.done":"Done","rail.all":"All","rail.statusAria":"Status","rail.categories":"Categories","rail.everything":"Everything","rail.collections":"Collections","rail.new":"+ New","rail.newAria":"New collection","rail.newPh":"e.g. Lisbon trip","rail.add":"Add","rail.listsHint":"Group saves for a trip or a project.","rail.shared":"Shared","rail.filters":"Filters",
+"main.exBanner":"Some saves are examples, marked “Example”. Edit them freely, or clear them when you're ready.","main.clearEx":"Clear examples","main.comingUp":"Coming up","main.comingSub":"Reminders in the next 7 days",
+"count.todo_one":"{n} to do","count.todo_other":"{n} to do","count.done_one":"{n} done","count.done_other":"{n} done","count.all_one":"{n} saved","count.all_other":"{n} saved","main.sharedSuffix":" · shared",
+"list.share":"Share","list.rename":"Rename","list.delete":"Delete","list.saveName":"Save name","list.cancel":"Cancel","list.nameAria":"Collection name","list.confirmDel":"Delete “{name}”? Your saves stay in your library.","list.delYes":"Delete collection",
+"empty.search":"Nothing matches “{q}”.","empty.listDone":"Nothing done in this collection yet.","empty.list":"This collection is empty. Save something above while it's open, or add saves from their detail page.","empty.none":"Nothing saved yet. Paste your first link or idea above.","empty.load":"Load example saves","empty.doneNone":"Nothing ticked off here yet.","empty.allDone":"All done here. Nice.",
+"card.catAria":"Category for {title}","card.example":"Example","card.ticked":"{t} of {n} ticked","card.more":"+{n} more","card.openLink":"Open link","card.details":"Details","card.open":"Open","card.delete":"Delete","card.delAria":"Delete {title}","card.shot":"Saved screenshot",
+"toast.savedTo":"Saved to {cat}","toast.savedToList":"Saved to {cat} and “{list}”","toast.editDetails":"Edit details","toast.deleted":"Deleted.","toast.undo":"Undo","toast.marked":"Marked “{done}”","toast.removedEx_one":"Removed {n} example save.","toast.removedEx_other":"Removed {n} example saves.","toast.noEx":"No example saves to remove.","toast.exAdded":"Example saves added.","toast.listDeleted":"Deleted “{name}”.","toast.moved":"Moved to {cat}.","toast.addedNewList":"Added to new collection “{name}”.","toast.loggedOut":"Logged out.","toast.allDeleted":"All saves deleted.","toast.accDeleted":"Your account was deleted.","toast.view":"View","toast.remindersDue_one":"{n} reminder is due","toast.remindersDue_other":"{n} reminders are due","toast.reminder":"Reminder: {title}","toast.saveGone":"That save was deleted.",
+"share.title":"Share “{name}”","share.hint":"People with the link see a read-only page of this collection. It updates whenever you change it.","share.toggle":"Anyone with the link can view","share.linkAria":"Share link","share.copy":"Copy link","share.copied":"Link copied.","share.selected":"Link selected. Press Ctrl+C or ⌘C to copy.","share.preview":"Preview the shared page","share.protoNote":"Prototype note: shared pages are stored in this browser, so test the link here.","share.off":"Sharing is off. Turn it on to get a link.","share.done":"Done",
+"detail.gone":"That save doesn't exist anymore. It may have been deleted.","detail.back":"← Back to library","detail.backTo":"← Back to {name}","detail.saved":"Saved","detail.titleAria":"Title","detail.summary":"Summary","detail.summaryPh":"One line on why you saved it","detail.note":"Your note","detail.notePh":"Anything to remember: who recommended it, what to order…","detail.checklist":"Checklist","detail.checkProgress":"{t} of {n} done","detail.checkEmpty":"Ingredients, opening hours, sizes, where to stream…","detail.doneAria":"Done: {t}","detail.itemAria":"Checklist item","detail.removeAria":"Remove {t}","detail.addPh":"Add an item","detail.newItemAria":"New checklist item","detail.add":"Add","detail.status":"Status","detail.markAs":"Mark as “{done}”","detail.openOriginal":"Open original link","detail.reminder":"Reminder","detail.remindAria":"Reminder date",
+"q.today":"Today","q.tomorrow":"Tomorrow","q.weekend":"This weekend","q.nextWeek":"Next week","q.clear":"Clear",
+"detail.remindOn":"Reminds you on {date}.","detail.overdue":"Overdue since {date}.","detail.noRemind":"No reminder set.","detail.collections":"Collections","detail.noLists":"No collections yet.","detail.newListPh":"New collection","detail.about":"About this save","detail.savedOn":"Saved","detail.from":"From","detail.delete":"Delete this save","detail.category":"Category","detail.shot":"Your screenshot",
+"when.overdue":"Overdue","when.today":"Today","when.tomorrow":"Tomorrow","det.price":"Price: {p}",
+"acct.title":"Your account","acct.profile":"Profile","acct.name":"Name","acct.email":"Email","acct.profileSaved":"Profile saved.","acct.saveProfile":"Save profile","acct.logout":"Log out",
+"acct.appearance":"Appearance & language","acct.mode":"Light or dark","mode.auto":"Automatic","mode.light":"Light","mode.dark":"Dark","acct.palette":"Colour theme","acct.paletteHint":"Muted tones for buttons, links and the background.","acct.langHint":"Translates menus and buttons. Your own saves stay as you wrote them.",
+"pal.slate":"Slate","pal.sage":"Sage","pal.clay":"Clay","pal.plum":"Plum","pal.teal":"Teal","pal.ochre":"Ochre","pal.rose":"Rose","pal.graphite":"Graphite",
+"acct.notifs":"Reminders & notifications","acct.notifHint":"Reminders always appear in your inbox (the bell). Browser notifications also pop up when Pocketful is open in a tab.","acct.browserNotifs":"Browser notifications","st.on":"On","st.blocked":"Blocked by your browser","st.unsupported":"Not supported here","st.off":"Off","acct.sent":"Reminders sent","acct.notifOn":"Turn on browser notifications","acct.notifOff":"Turn off browser notifications","acct.clearInbox":"Clear inbox",
+"notif.unsupported":"This browser doesn't support notifications. Reminders still show in your inbox.","notif.on":"Browser notifications are on.","notif.blocked":"Your browser blocked notifications for this page. Reminders still show in your inbox. To allow them, change this site's notification setting in your browser.","notif.cant":"Notifications can't be turned on from this page. Reminders still show in your inbox.","notif.off":"Browser notifications are off.","notif.testBody":"Notifications are on. You'll get one when a reminder is due.","notif.title":"Pocketful reminder",
+"acct.tools":"Prototype testing tools","acct.toolsHint":"Jump the calendar forward to test reminders without waiting. Due reminders arrive in the inbox straight away.","acct.minus1":"− 1 day","acct.plus1":"+ 1 day","acct.plus7":"+ 1 week","acct.realToday":"Back to real today","acct.pretending":"Pretending: {n} days","acct.addEx":"Add example saves","acct.rmEx":"Remove example saves","acct.wipe":"Delete all saves","acct.wipeConfirm":"Delete all {n} saves and {l} collections? This can't be undone.","acct.wipeYes":"Delete everything",
+"acct.export":"Export your saves","acct.exportHint":"Your list belongs to you. Copy it as CSV for a spreadsheet, or JSON for another app.","acct.showCsv":"Show CSV","acct.showJson":"Show JSON","acct.copy":"Copy","acct.showingCsv":"Showing CSV","acct.showingJson":"Showing JSON","acct.copied":"Copied.","acct.selected":"Selected. Press Ctrl+C or ⌘C to copy.",
+"acct.delete":"Delete account","acct.deleteHint":"Removes your account, saves and shared links from this browser.","acct.deleteConfirm":"Delete your account for good?","acct.deleteYes":"Delete my account",
+"shared.eyebrow":"Shared collection · read-only","shared.by_one":"Shared by {owner} · {n} save · updated {date}","shared.by_other":"Shared by {owner} · {n} saves · updated {date}","shared.empty":"This collection is empty right now.","shared.cta":"Keep your own list of things to try.","shared.back":"Back to my library","shared.make":"Make your own Pocketful","shared.goneH":"This link isn't shared anymore","shared.goneP":"The owner turned off sharing or deleted the collection.","shared.go":"Go to Pocketful",
+"cat.Recipes":"Recipes","cat.Places":"Places","cat.Watch":"Watch","cat.Read":"Read","cat.Shopping":"Shopping","cat.Workouts":"Workouts","cat.Ideas":"Ideas",
+"done.Recipes":"Made it","done.Places":"Been there","done.Watch":"Watched","done.Read":"Read it","done.Shopping":"Bought","done.Workouts":"Did it","done.Ideas":"Done",
+"ex.1t":"Crispy gochujang chickpeas","ex.1s":"20-minute sheet-pan dinner from a TikTok video.","ex.1d":"1 can chickpeas|2 tbsp gochujang|1 tbsp honey|Spring onions",
+"ex.2t":"Rooftop bookshop café","ex.2s":"Café with a reading terrace, saved from an Instagram reel.","ex.2d":"Open till 10pm|Book a window seat at weekends",
+"ex.3t":"Time Out Market, Lisbon","ex.3s":"Food hall by Cais do Sodré with dozens of stalls.","ex.3d":"Go before 12:30 to get a table|Try the custard tarts",
+"ex.4t":"Slow Horses, season 4","ex.4s":"Spy drama a friend recommended.","ex.4d":"Apple TV+",
+"ex.5t":"Linen bedding set","ex.5s":"Waiting for a sale.","ex.5d":"£120 now|Check again in January",
+"ex.6t":"15-minute mobility routine","ex.6s":"Morning stretch routine from YouTube.","ex.6d":"No equipment|Do it before coffee",
+"ex.7t":"Why we never finish our reading lists","ex.7s":"Essay on saving vs. doing.","ex.7d":"",
+"ex.8t":"One-pot lemon orzo","ex.8s":"Quick weeknight pasta.","ex.8d":"Orzo|Lemon|Parmesan|Spinach",
+"ex.l1":"Lisbon trip","ex.l2":"Weeknight dinners"
+},
+fr:{
+"nav.features":"Fonctionnalités","nav.how":"Comment ça marche","nav.login":"Se connecter","nav.getStarted":"Commencer","nav.openLibrary":"Ouvrir ma bibliothèque","lang.label":"Langue",
+"hero.eyebrow":"Enregistrez maintenant · faites-le plus tard","hero.title":"Tout ce que vous vouliez [revoir plus tard], dans une seule poche.",
+"hero.lede":"Collez une recette TikTok, un café repéré sur Instagram, un lien produit ou une capture d'écran. Pocketful le classe, garde l'essentiel et vous le rappelle au bon moment.",
+"hero.create":"Créer un compte gratuit","hero.demo":"Essayer le compte démo","hero.note":"Prototype : les comptes et les enregistrements restent dans ce navigateur.",
+"demo.today":"Aujourd'hui · rappel","demo.c1s":"Recettes · 1 ingrédient sur 4 coché","demo.c2s":"Dans « Voyage à Lisbonne »","demo.c3s":"120 € · attendre les soldes","demo.c5s":"Sans matériel","demo.aria":"Exemple de classement Pocketful",
+"feat.h":"Pensé pour la pile « je regarderai plus tard »","feat.sub":"La plupart des enregistrements finissent oubliés dans la pellicule ou les favoris. Pocketful en fait une liste que vous allez vraiment parcourir.",
+"feat.1h":"Ça se classe tout seul","feat.1p":"Chaque lien, note ou capture arrive dans la bonne catégorie : recettes, lieux, à regarder, à lire, à acheter ou à essayer. Mauvaise pioche ? Changez-la en un geste.",
+"feat.2h":"L'essentiel de chaque enregistrement","feat.2p":"Ouvrez un enregistrement pour modifier son titre et ses notes, et tenir une liste : ingrédients à acheter, horaires d'ouverture, où le regarder.",
+"feat.3h":"Des rappels qui arrivent","feat.3p":"Choisissez un jour, ou touchez « Ce week-end ». Le jour venu, il apparaît dans votre boîte de rappels, et en notification du navigateur si vous les activez.",
+"feat.4h":"Des collections à partager","feat.4p":"Regroupez vos enregistrements dans des listes comme « Voyage à Lisbonne » ou « Dîners de semaine », puis partagez un lien en lecture seule avec ceux qui vous accompagnent.",
+"how.h":"Comment ça marche","how.sub":"Trois étapes, et la deuxième se fait sans vous.",
+"how.1b":"Enregistrez","how.1s":"Collez un lien, tapez une idée ou déposez une capture d'écran.","how.2b":"C'est classé","how.2s":"Pocketful choisit la catégorie et en tire un titre et des détails comme le prix.","how.3b":"Faites-le","how.3s":"Recevez un rappel, cochez-le et voyez ce qui est fait : « Cuisiné », « Visité », « Vu ».",
+"closing.h":"Videz la pile, un enregistrement à la fois.","closing.btn":"Commencer gratuitement",
+"footer.1":"Prototype Pocketful · vos enregistrements restent dans ce navigateur","footer.2":"Exportez vos enregistrements à tout moment depuis votre compte.",
+"auth.signupTitle":"Créez votre compte","auth.loginTitle":"Bon retour","auth.signupHint":"Gratuit pendant le prototype. Vos enregistrements restent dans ce navigateur.","auth.loginHint":"Connectez-vous pour voir vos enregistrements.","auth.continueHint":"Connectez-vous pour continuer.",
+"auth.name":"Votre nom","auth.email":"E-mail","auth.password":"Mot de passe","auth.seed":"Commencer avec des exemples à explorer","auth.createBtn":"Créer le compte","auth.loginBtn":"Se connecter","auth.or":"ou","auth.useDemo":"Utiliser le compte démo","auth.haveAccount":"Vous avez déjà un compte ?","auth.newHere":"Nouveau ici ?","auth.createLink":"Créer un compte",
+"err.name":"Ajoutez votre nom.","err.email":"Saisissez une adresse e-mail valide, comme vous@exemple.com.","err.pw":"Utilisez un mot de passe d'au moins 6 caractères.","err.exists":"Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.","err.login":"Cet e-mail et ce mot de passe ne correspondent pas. Vérifiez-les ou créez un compte.",
+"toast.welcome":"Bienvenue, {name}. Votre bibliothèque est prête.",
+"app.search":"Rechercher dans vos enregistrements","app.inboxAria":"Boîte de rappels, {n} non lus","app.account":"Votre compte",
+"inbox.title":"Rappels","inbox.readAll":"Tout marquer comme lu","inbox.due":"prévu {date}","inbox.new":"Nouveau","inbox.empty":"Aucun rappel pour l'instant. Ajoutez une date de rappel à un enregistrement et il apparaîtra ici le jour venu.",
+"comp.placeholder":"Collez un lien ou tapez une idée… ex. « tester le nouveau resto de ramen »","comp.aria":"Lien ou note à enregistrer","comp.screenshot":"Ajouter une capture","comp.save":"Enregistrer",
+"comp.hint":"Ça se classe tout seul. Changez la catégorie d'une carte si elle se trompe. Déposez ou collez une capture n'importe où dans ce cadre.","comp.hintList":"Les nouveaux enregistrements vont dans « {list} » et sont classés par catégorie. Déposez ou collez une capture n'importe où dans ce cadre.",
+"comp.attached":"{name} joint","comp.remove":"Retirer","comp.empty":"Collez d'abord un lien, tapez une idée ou ajoutez une capture.",
+"rail.show":"Afficher","rail.todo":"À faire","rail.done":"Fait","rail.all":"Tout","rail.statusAria":"Statut","rail.categories":"Catégories","rail.everything":"Tout","rail.collections":"Collections","rail.new":"+ Nouvelle","rail.newAria":"Nouvelle collection","rail.newPh":"ex. Voyage à Lisbonne","rail.add":"Ajouter","rail.listsHint":"Regroupez des enregistrements pour un voyage ou un projet.","rail.shared":"Partagée","rail.filters":"Filtres",
+"main.exBanner":"Certains enregistrements sont des exemples, marqués « Exemple ». Modifiez-les librement ou supprimez-les quand vous voulez.","main.clearEx":"Supprimer les exemples","main.comingUp":"À venir","main.comingSub":"Rappels des 7 prochains jours",
+"count.todo_one":"{n} à faire","count.todo_other":"{n} à faire","count.done_one":"{n} fait","count.done_other":"{n} faits","count.all_one":"{n} enregistrement","count.all_other":"{n} enregistrements","main.sharedSuffix":" · partagée",
+"list.share":"Partager","list.rename":"Renommer","list.delete":"Supprimer","list.saveName":"Enregistrer le nom","list.cancel":"Annuler","list.nameAria":"Nom de la collection","list.confirmDel":"Supprimer « {name} » ? Vos enregistrements restent dans votre bibliothèque.","list.delYes":"Supprimer la collection",
+"empty.search":"Rien ne correspond à « {q} ».","empty.listDone":"Rien de fait dans cette collection pour l'instant.","empty.list":"Cette collection est vide. Enregistrez quelque chose ci-dessus pendant qu'elle est ouverte, ou ajoutez des enregistrements depuis leur page de détail.","empty.none":"Rien d'enregistré pour l'instant. Collez votre premier lien ou votre première idée ci-dessus.","empty.load":"Charger des exemples","empty.doneNone":"Rien de coché ici pour l'instant.","empty.allDone":"Tout est fait ici. Bravo.",
+"card.catAria":"Catégorie de {title}","card.example":"Exemple","card.ticked":"{t} sur {n} cochés","card.more":"+{n} de plus","card.openLink":"Ouvrir le lien","card.details":"Détails","card.open":"Ouvrir","card.delete":"Supprimer","card.delAria":"Supprimer {title}","card.shot":"Capture enregistrée",
+"toast.savedTo":"Classé dans {cat}","toast.savedToList":"Classé dans {cat} et « {list} »","toast.editDetails":"Modifier","toast.deleted":"Supprimé.","toast.undo":"Annuler","toast.marked":"Marqué « {done} »","toast.removedEx_one":"{n} exemple supprimé.","toast.removedEx_other":"{n} exemples supprimés.","toast.noEx":"Aucun exemple à supprimer.","toast.exAdded":"Exemples ajoutés.","toast.listDeleted":"« {name} » supprimée.","toast.moved":"Déplacé dans {cat}.","toast.addedNewList":"Ajouté à la nouvelle collection « {name} ».","toast.loggedOut":"Déconnecté.","toast.allDeleted":"Tous les enregistrements ont été supprimés.","toast.accDeleted":"Votre compte a été supprimé.","toast.view":"Voir","toast.remindersDue_one":"{n} rappel arrive à échéance","toast.remindersDue_other":"{n} rappels arrivent à échéance","toast.reminder":"Rappel : {title}","toast.saveGone":"Cet enregistrement a été supprimé.",
+"share.title":"Partager « {name} »","share.hint":"Les personnes ayant le lien voient une page en lecture seule de cette collection. Elle se met à jour dès que vous la modifiez.","share.toggle":"Toute personne ayant le lien peut voir","share.linkAria":"Lien de partage","share.copy":"Copier le lien","share.copied":"Lien copié.","share.selected":"Lien sélectionné. Appuyez sur Ctrl+C ou ⌘C pour copier.","share.preview":"Aperçu de la page partagée","share.protoNote":"Note de prototype : les pages partagées sont stockées dans ce navigateur, testez donc le lien ici.","share.off":"Le partage est désactivé. Activez-le pour obtenir un lien.","share.done":"Terminé",
+"detail.gone":"Cet enregistrement n'existe plus. Il a peut-être été supprimé.","detail.back":"← Retour à la bibliothèque","detail.backTo":"← Retour à {name}","detail.saved":"Enregistré","detail.titleAria":"Titre","detail.summary":"Résumé","detail.summaryPh":"Une ligne sur la raison de l'enregistrement","detail.note":"Votre note","detail.notePh":"Tout ce qu'il faut retenir : qui l'a recommandé, quoi commander…","detail.checklist":"Liste","detail.checkProgress":"{t} sur {n} faits","detail.checkEmpty":"Ingrédients, horaires, tailles, où le regarder…","detail.doneAria":"Fait : {t}","detail.itemAria":"Élément de la liste","detail.removeAria":"Retirer {t}","detail.addPh":"Ajouter un élément","detail.newItemAria":"Nouvel élément de la liste","detail.add":"Ajouter","detail.status":"Statut","detail.markAs":"Marquer « {done} »","detail.openOriginal":"Ouvrir le lien d'origine","detail.reminder":"Rappel","detail.remindAria":"Date du rappel",
+"q.today":"Aujourd'hui","q.tomorrow":"Demain","q.weekend":"Ce week-end","q.nextWeek":"La semaine prochaine","q.clear":"Effacer",
+"detail.remindOn":"Rappel le {date}.","detail.overdue":"En retard depuis le {date}.","detail.noRemind":"Aucun rappel.","detail.collections":"Collections","detail.noLists":"Pas encore de collection.","detail.newListPh":"Nouvelle collection","detail.about":"À propos","detail.savedOn":"Enregistré le","detail.from":"Source","detail.delete":"Supprimer cet enregistrement","detail.category":"Catégorie","detail.shot":"Votre capture",
+"when.overdue":"En retard","when.today":"Aujourd'hui","when.tomorrow":"Demain","det.price":"Prix : {p}",
+"acct.title":"Votre compte","acct.profile":"Profil","acct.name":"Nom","acct.email":"E-mail","acct.profileSaved":"Profil enregistré.","acct.saveProfile":"Enregistrer le profil","acct.logout":"Se déconnecter",
+"acct.appearance":"Apparence et langue","acct.mode":"Clair ou sombre","mode.auto":"Automatique","mode.light":"Clair","mode.dark":"Sombre","acct.palette":"Thème de couleur","acct.paletteHint":"Des tons doux pour les boutons, les liens et le fond.","acct.langHint":"Traduit les menus et les boutons. Vos enregistrements restent tels que vous les avez écrits.",
+"pal.slate":"Ardoise","pal.sage":"Sauge","pal.clay":"Argile","pal.plum":"Prune","pal.teal":"Sarcelle","pal.ochre":"Ocre","pal.rose":"Vieux rose","pal.graphite":"Graphite",
+"acct.notifs":"Rappels et notifications","acct.notifHint":"Les rappels apparaissent toujours dans votre boîte (la cloche). Les notifications du navigateur s'affichent aussi quand Pocketful est ouvert dans un onglet.","acct.browserNotifs":"Notifications du navigateur","st.on":"Activées","st.blocked":"Bloquées par votre navigateur","st.unsupported":"Non prises en charge ici","st.off":"Désactivées","acct.sent":"Rappels envoyés","acct.notifOn":"Activer les notifications","acct.notifOff":"Désactiver les notifications","acct.clearInbox":"Vider la boîte",
+"notif.unsupported":"Ce navigateur ne prend pas en charge les notifications. Les rappels restent visibles dans votre boîte.","notif.on":"Les notifications du navigateur sont activées.","notif.blocked":"Votre navigateur a bloqué les notifications pour cette page. Les rappels restent visibles dans votre boîte. Pour les autoriser, modifiez le réglage de notifications de ce site dans votre navigateur.","notif.cant":"Impossible d'activer les notifications depuis cette page. Les rappels restent visibles dans votre boîte.","notif.off":"Les notifications du navigateur sont désactivées.","notif.testBody":"Les notifications sont activées. Vous en recevrez une quand un rappel arrive.","notif.title":"Rappel Pocketful",
+"acct.tools":"Outils de test du prototype","acct.toolsHint":"Avancez le calendrier pour tester les rappels sans attendre. Les rappels échus arrivent tout de suite dans la boîte.","acct.minus1":"− 1 jour","acct.plus1":"+ 1 jour","acct.plus7":"+ 1 semaine","acct.realToday":"Revenir à aujourd'hui","acct.pretending":"Simulation : {n} jours","acct.addEx":"Ajouter des exemples","acct.rmEx":"Retirer les exemples","acct.wipe":"Supprimer tous les enregistrements","acct.wipeConfirm":"Supprimer {n} enregistrements et {l} collections ? C'est irréversible.","acct.wipeYes":"Tout supprimer",
+"acct.export":"Exporter vos enregistrements","acct.exportHint":"Votre liste vous appartient. Copiez-la en CSV pour un tableur, ou en JSON pour une autre appli.","acct.showCsv":"Afficher le CSV","acct.showJson":"Afficher le JSON","acct.copy":"Copier","acct.showingCsv":"CSV affiché","acct.showingJson":"JSON affiché","acct.copied":"Copié.","acct.selected":"Sélectionné. Appuyez sur Ctrl+C ou ⌘C pour copier.",
+"acct.delete":"Supprimer le compte","acct.deleteHint":"Supprime votre compte, vos enregistrements et vos liens partagés de ce navigateur.","acct.deleteConfirm":"Supprimer définitivement votre compte ?","acct.deleteYes":"Supprimer mon compte",
+"shared.eyebrow":"Collection partagée · lecture seule","shared.by_one":"Partagée par {owner} · {n} enregistrement · mise à jour {date}","shared.by_other":"Partagée par {owner} · {n} enregistrements · mise à jour {date}","shared.empty":"Cette collection est vide pour l'instant.","shared.cta":"Tenez votre propre liste de choses à essayer.","shared.back":"Retour à ma bibliothèque","shared.make":"Créer mon Pocketful","shared.goneH":"Ce lien n'est plus partagé","shared.goneP":"Le propriétaire a désactivé le partage ou supprimé la collection.","shared.go":"Aller sur Pocketful",
+"cat.Recipes":"Recettes","cat.Places":"Lieux","cat.Watch":"À regarder","cat.Read":"À lire","cat.Shopping":"Achats","cat.Workouts":"Sport","cat.Ideas":"Idées",
+"done.Recipes":"Cuisiné","done.Places":"Visité","done.Watch":"Vu","done.Read":"Lu","done.Shopping":"Acheté","done.Workouts":"Fait","done.Ideas":"Fait",
+"ex.1t":"Pois chiches croustillants au gochujang","ex.1s":"Dîner en 20 minutes sur une plaque, vu sur TikTok.","ex.1d":"1 boîte de pois chiches|2 c. à soupe de gochujang|1 c. à soupe de miel|Oignons nouveaux",
+"ex.2t":"Café-librairie sur le toit","ex.2s":"Café avec terrasse de lecture, vu dans un reel Instagram.","ex.2d":"Ouvert jusqu'à 22 h|Réserver une place près de la fenêtre le week-end",
+"ex.3t":"Time Out Market, Lisbonne","ex.3s":"Halle gourmande près de Cais do Sodré, avec des dizaines de stands.","ex.3d":"Y aller avant 12 h 30 pour avoir une table|Goûter les pastéis de nata",
+"ex.4t":"Slow Horses, saison 4","ex.4s":"Série d'espionnage recommandée par un ami.","ex.4d":"Apple TV+",
+"ex.5t":"Parure de lit en lin","ex.5s":"En attente des soldes.","ex.5d":"120 € actuellement|Revérifier en janvier",
+"ex.6t":"Routine mobilité de 15 minutes","ex.6s":"Étirements du matin vus sur YouTube.","ex.6d":"Sans matériel|À faire avant le café",
+"ex.7t":"Pourquoi on ne finit jamais nos listes de lecture","ex.7s":"Essai sur enregistrer ou faire.","ex.7d":"",
+"ex.8t":"Orzo au citron en une casserole","ex.8s":"Pâtes rapides pour un soir de semaine.","ex.8d":"Orzo|Citron|Parmesan|Épinards",
+"ex.l1":"Voyage à Lisbonne","ex.l2":"Dîners de semaine"
+},
+es:{
+"nav.features":"Funciones","nav.how":"Cómo funciona","nav.login":"Iniciar sesión","nav.getStarted":"Empezar","nav.openLibrary":"Abrir mi biblioteca","lang.label":"Idioma",
+"hero.eyebrow":"Guárdalo ahora · hazlo después","hero.title":"Todo lo que querías [retomar más tarde], en un solo bolsillo.",
+"hero.lede":"Pega una receta de TikTok, un café de Instagram, el enlace de un producto o una captura de pantalla. Pocketful lo clasifica, guarda lo importante y te lo recuerda cuando toca.",
+"hero.create":"Crear una cuenta gratis","hero.demo":"Probar la cuenta demo","hero.note":"Prototipo: las cuentas y lo guardado se quedan solo en este navegador.",
+"demo.today":"Hoy · recordatorio","demo.c1s":"Recetas · 1 de 4 ingredientes marcados","demo.c2s":"En «Viaje a Lisboa»","demo.c3s":"120 € · esperar a las rebajas","demo.c5s":"Sin material","demo.aria":"Ejemplo de cómo Pocketful clasifica lo guardado",
+"feat.h":"Hecho para la pila de «ya lo miraré luego»","feat.sub":"Casi todo lo que guardas acaba olvidado en la galería o en marcadores. Pocketful lo convierte en una lista que de verdad vas a completar.",
+"feat.1h":"Se clasifica solo","feat.1p":"Cada enlace, nota o captura va a la categoría correcta: recetas, lugares, para ver, para leer, para comprar o para probar. ¿Se equivoca? Cámbiala con un toque.",
+"feat.2h":"Lo útil de cada cosa guardada","feat.2p":"Abre cualquier elemento para editar el título y las notas, y llevar una lista: ingredientes, horarios, dónde verlo.",
+"feat.3h":"Recordatorios que llegan","feat.3p":"Elige un día o toca «Este fin de semana». Ese día aparece en tu bandeja de recordatorios, y como notificación del navegador si las activas.",
+"feat.4h":"Colecciones para compartir","feat.4p":"Agrupa lo guardado en listas como «Viaje a Lisboa» o «Cenas entre semana» y comparte un enlace de solo lectura con quien te acompañe.",
+"how.h":"Cómo funciona","how.sub":"Tres pasos, y el segundo ocurre sin ti.",
+"how.1b":"Guarda","how.1s":"Pega un enlace, escribe una idea o suelta una captura.","how.2b":"Se clasifica","how.2s":"Pocketful elige la categoría y saca un título y detalles como el precio.","how.3b":"Hazlo","how.3s":"Recibe un recordatorio, márcalo y mira lo que ya hiciste: «Cocinado», «Visitado», «Visto».",
+"closing.h":"Vacía la pila, de una en una.","closing.btn":"Empieza gratis",
+"footer.1":"Prototipo de Pocketful · lo guardado se queda en este navegador","footer.2":"Exporta lo guardado cuando quieras desde tu cuenta.",
+"auth.signupTitle":"Crea tu cuenta","auth.loginTitle":"Hola de nuevo","auth.signupHint":"Gratis mientras es un prototipo. Lo guardado se queda en este navegador.","auth.loginHint":"Inicia sesión para ver lo que guardaste.","auth.continueHint":"Inicia sesión para continuar.",
+"auth.name":"Tu nombre","auth.email":"Correo electrónico","auth.password":"Contraseña","auth.seed":"Empezar con ejemplos para explorar","auth.createBtn":"Crear cuenta","auth.loginBtn":"Iniciar sesión","auth.or":"o","auth.useDemo":"Usar la cuenta demo","auth.haveAccount":"¿Ya tienes cuenta?","auth.newHere":"¿Eres nuevo?","auth.createLink":"Crear una cuenta",
+"err.name":"Añade tu nombre.","err.email":"Escribe un correo válido, como tu@ejemplo.com.","err.pw":"Usa una contraseña de al menos 6 caracteres.","err.exists":"Ya existe una cuenta con ese correo. Inicia sesión.","err.login":"El correo y la contraseña no coinciden. Revísalos o crea una cuenta.",
+"toast.welcome":"Te damos la bienvenida, {name}. Tu biblioteca está lista.",
+"app.search":"Buscar en lo guardado","app.inboxAria":"Bandeja de recordatorios, {n} sin leer","app.account":"Tu cuenta",
+"inbox.title":"Recordatorios","inbox.readAll":"Marcar todo como leído","inbox.due":"para el {date}","inbox.new":"Nuevo","inbox.empty":"Aún no hay recordatorios. Pon una fecha de recordatorio a cualquier elemento y aparecerá aquí ese día.",
+"comp.placeholder":"Pega un enlace o escribe una idea… p. ej. «probar el nuevo ramen del centro»","comp.aria":"Enlace o nota para guardar","comp.screenshot":"Añadir captura","comp.save":"Guardar",
+"comp.hint":"Se clasifica solo. Cambia la categoría de cualquier tarjeta si se equivoca. Suelta o pega una captura en cualquier parte de este recuadro.","comp.hintList":"Lo nuevo va a «{list}» y se clasifica por categoría. Suelta o pega una captura en cualquier parte de este recuadro.",
+"comp.attached":"{name} adjunta","comp.remove":"Quitar","comp.empty":"Primero pega un enlace, escribe una idea o añade una captura.",
+"rail.show":"Mostrar","rail.todo":"Pendiente","rail.done":"Hecho","rail.all":"Todo","rail.statusAria":"Estado","rail.categories":"Categorías","rail.everything":"Todo","rail.collections":"Colecciones","rail.new":"+ Nueva","rail.newAria":"Nueva colección","rail.newPh":"p. ej. Viaje a Lisboa","rail.add":"Añadir","rail.listsHint":"Agrupa lo guardado para un viaje o un proyecto.","rail.shared":"Compartida","rail.filters":"Filtros",
+"main.exBanner":"Algunos elementos son ejemplos, marcados como «Ejemplo». Edítalos o bórralos cuando quieras.","main.clearEx":"Borrar ejemplos","main.comingUp":"Próximamente","main.comingSub":"Recordatorios de los próximos 7 días",
+"count.todo_one":"{n} pendiente","count.todo_other":"{n} pendientes","count.done_one":"{n} hecho","count.done_other":"{n} hechos","count.all_one":"{n} guardado","count.all_other":"{n} guardados","main.sharedSuffix":" · compartida",
+"list.share":"Compartir","list.rename":"Cambiar nombre","list.delete":"Eliminar","list.saveName":"Guardar nombre","list.cancel":"Cancelar","list.nameAria":"Nombre de la colección","list.confirmDel":"¿Eliminar «{name}»? Lo guardado sigue en tu biblioteca.","list.delYes":"Eliminar colección",
+"empty.search":"Nada coincide con «{q}».","empty.listDone":"Aún no hay nada hecho en esta colección.","empty.list":"Esta colección está vacía. Guarda algo arriba mientras está abierta, o añade elementos desde su página de detalle.","empty.none":"Aún no has guardado nada. Pega arriba tu primer enlace o idea.","empty.load":"Cargar ejemplos","empty.doneNone":"Aún no has marcado nada aquí.","empty.allDone":"Todo hecho aquí. ¡Bien!",
+"card.catAria":"Categoría de {title}","card.example":"Ejemplo","card.ticked":"{t} de {n} marcados","card.more":"+{n} más","card.openLink":"Abrir enlace","card.details":"Detalles","card.open":"Abrir","card.delete":"Eliminar","card.delAria":"Eliminar {title}","card.shot":"Captura guardada",
+"toast.savedTo":"Guardado en {cat}","toast.savedToList":"Guardado en {cat} y «{list}»","toast.editDetails":"Editar detalles","toast.deleted":"Eliminado.","toast.undo":"Deshacer","toast.marked":"Marcado como «{done}»","toast.removedEx_one":"Se quitó {n} ejemplo.","toast.removedEx_other":"Se quitaron {n} ejemplos.","toast.noEx":"No hay ejemplos que quitar.","toast.exAdded":"Ejemplos añadidos.","toast.listDeleted":"«{name}» eliminada.","toast.moved":"Movido a {cat}.","toast.addedNewList":"Añadido a la nueva colección «{name}».","toast.loggedOut":"Sesión cerrada.","toast.allDeleted":"Se eliminó todo lo guardado.","toast.accDeleted":"Tu cuenta se eliminó.","toast.view":"Ver","toast.remindersDue_one":"Tienes {n} recordatorio pendiente","toast.remindersDue_other":"Tienes {n} recordatorios pendientes","toast.reminder":"Recordatorio: {title}","toast.saveGone":"Ese elemento se eliminó.",
+"share.title":"Compartir «{name}»","share.hint":"Quien tenga el enlace verá una página de solo lectura de esta colección. Se actualiza cada vez que la cambias.","share.toggle":"Cualquiera con el enlace puede verla","share.linkAria":"Enlace para compartir","share.copy":"Copiar enlace","share.copied":"Enlace copiado.","share.selected":"Enlace seleccionado. Pulsa Ctrl+C o ⌘C para copiarlo.","share.preview":"Ver la página compartida","share.protoNote":"Nota del prototipo: las páginas compartidas se guardan en este navegador, así que prueba el enlace aquí.","share.off":"Compartir está desactivado. Actívalo para obtener un enlace.","share.done":"Listo",
+"detail.gone":"Ese elemento ya no existe. Puede que se haya eliminado.","detail.back":"← Volver a la biblioteca","detail.backTo":"← Volver a {name}","detail.saved":"Guardado","detail.titleAria":"Título","detail.summary":"Resumen","detail.summaryPh":"Una línea sobre por qué lo guardaste","detail.note":"Tu nota","detail.notePh":"Lo que quieras recordar: quién lo recomendó, qué pedir…","detail.checklist":"Lista","detail.checkProgress":"{t} de {n} hechos","detail.checkEmpty":"Ingredientes, horarios, tallas, dónde verlo…","detail.doneAria":"Hecho: {t}","detail.itemAria":"Elemento de la lista","detail.removeAria":"Quitar {t}","detail.addPh":"Añadir un elemento","detail.newItemAria":"Nuevo elemento de la lista","detail.add":"Añadir","detail.status":"Estado","detail.markAs":"Marcar como «{done}»","detail.openOriginal":"Abrir enlace original","detail.reminder":"Recordatorio","detail.remindAria":"Fecha del recordatorio",
+"q.today":"Hoy","q.tomorrow":"Mañana","q.weekend":"Este fin de semana","q.nextWeek":"La próxima semana","q.clear":"Quitar",
+"detail.remindOn":"Te lo recuerda el {date}.","detail.overdue":"Vencido desde el {date}.","detail.noRemind":"Sin recordatorio.","detail.collections":"Colecciones","detail.noLists":"Aún no hay colecciones.","detail.newListPh":"Nueva colección","detail.about":"Sobre este elemento","detail.savedOn":"Guardado","detail.from":"Origen","detail.delete":"Eliminar este elemento","detail.category":"Categoría","detail.shot":"Tu captura",
+"when.overdue":"Vencido","when.today":"Hoy","when.tomorrow":"Mañana","det.price":"Precio: {p}",
+"acct.title":"Tu cuenta","acct.profile":"Perfil","acct.name":"Nombre","acct.email":"Correo electrónico","acct.profileSaved":"Perfil guardado.","acct.saveProfile":"Guardar perfil","acct.logout":"Cerrar sesión",
+"acct.appearance":"Apariencia e idioma","acct.mode":"Claro u oscuro","mode.auto":"Automático","mode.light":"Claro","mode.dark":"Oscuro","acct.palette":"Tema de color","acct.paletteHint":"Tonos suaves para botones, enlaces y fondo.","acct.langHint":"Traduce menús y botones. Lo que guardas se queda como lo escribiste.",
+"pal.slate":"Pizarra","pal.sage":"Salvia","pal.clay":"Arcilla","pal.plum":"Ciruela","pal.teal":"Verde azulado","pal.ochre":"Ocre","pal.rose":"Rosa palo","pal.graphite":"Grafito",
+"acct.notifs":"Recordatorios y notificaciones","acct.notifHint":"Los recordatorios siempre aparecen en tu bandeja (la campana). Las notificaciones del navegador también salen cuando Pocketful está abierto en una pestaña.","acct.browserNotifs":"Notificaciones del navegador","st.on":"Activadas","st.blocked":"Bloqueadas por el navegador","st.unsupported":"No compatibles aquí","st.off":"Desactivadas","acct.sent":"Recordatorios enviados","acct.notifOn":"Activar notificaciones","acct.notifOff":"Desactivar notificaciones","acct.clearInbox":"Vaciar bandeja",
+"notif.unsupported":"Este navegador no admite notificaciones. Los recordatorios siguen apareciendo en tu bandeja.","notif.on":"Las notificaciones del navegador están activadas.","notif.blocked":"Tu navegador bloqueó las notificaciones de esta página. Los recordatorios siguen apareciendo en tu bandeja. Para permitirlas, cambia el ajuste de notificaciones de este sitio en tu navegador.","notif.cant":"No se pueden activar las notificaciones desde esta página. Los recordatorios siguen apareciendo en tu bandeja.","notif.off":"Las notificaciones del navegador están desactivadas.","notif.testBody":"Notificaciones activadas. Recibirás una cuando venza un recordatorio.","notif.title":"Recordatorio de Pocketful",
+"acct.tools":"Herramientas de prueba del prototipo","acct.toolsHint":"Adelanta el calendario para probar los recordatorios sin esperar. Los que venzan llegan a la bandeja al instante.","acct.minus1":"− 1 día","acct.plus1":"+ 1 día","acct.plus7":"+ 1 semana","acct.realToday":"Volver a hoy","acct.pretending":"Simulando: {n} días","acct.addEx":"Añadir ejemplos","acct.rmEx":"Quitar ejemplos","acct.wipe":"Eliminar todo lo guardado","acct.wipeConfirm":"¿Eliminar {n} elementos y {l} colecciones? No se puede deshacer.","acct.wipeYes":"Eliminar todo",
+"acct.export":"Exportar lo guardado","acct.exportHint":"Tu lista es tuya. Cópiala en CSV para una hoja de cálculo o en JSON para otra app.","acct.showCsv":"Mostrar CSV","acct.showJson":"Mostrar JSON","acct.copy":"Copiar","acct.showingCsv":"Mostrando CSV","acct.showingJson":"Mostrando JSON","acct.copied":"Copiado.","acct.selected":"Seleccionado. Pulsa Ctrl+C o ⌘C para copiar.",
+"acct.delete":"Eliminar cuenta","acct.deleteHint":"Elimina tu cuenta, lo guardado y los enlaces compartidos de este navegador.","acct.deleteConfirm":"¿Eliminar tu cuenta para siempre?","acct.deleteYes":"Eliminar mi cuenta",
+"shared.eyebrow":"Colección compartida · solo lectura","shared.by_one":"Compartida por {owner} · {n} elemento · actualizada {date}","shared.by_other":"Compartida por {owner} · {n} elementos · actualizada {date}","shared.empty":"Esta colección está vacía por ahora.","shared.cta":"Lleva tu propia lista de cosas por probar.","shared.back":"Volver a mi biblioteca","shared.make":"Crea tu propio Pocketful","shared.goneH":"Este enlace ya no está compartido","shared.goneP":"Quien lo compartió desactivó el enlace o eliminó la colección.","shared.go":"Ir a Pocketful",
+"cat.Recipes":"Recetas","cat.Places":"Lugares","cat.Watch":"Para ver","cat.Read":"Para leer","cat.Shopping":"Compras","cat.Workouts":"Ejercicio","cat.Ideas":"Ideas",
+"done.Recipes":"Cocinado","done.Places":"Visitado","done.Watch":"Visto","done.Read":"Leído","done.Shopping":"Comprado","done.Workouts":"Hecho","done.Ideas":"Hecho",
+"ex.1t":"Garbanzos crujientes con gochujang","ex.1s":"Cena de bandeja en 20 minutos, de un vídeo de TikTok.","ex.1d":"1 lata de garbanzos|2 cdas. de gochujang|1 cda. de miel|Cebolleta",
+"ex.2t":"Café librería en la azotea","ex.2s":"Café con terraza de lectura, guardado de un reel de Instagram.","ex.2d":"Abierto hasta las 22:00|Reservar junto a la ventana los fines de semana",
+"ex.3t":"Time Out Market, Lisboa","ex.3s":"Mercado gastronómico junto a Cais do Sodré, con decenas de puestos.","ex.3d":"Ir antes de las 12:30 para conseguir mesa|Probar los pasteles de nata",
+"ex.4t":"Slow Horses, temporada 4","ex.4s":"Serie de espías que recomendó un amigo.","ex.4d":"Apple TV+",
+"ex.5t":"Juego de cama de lino","ex.5s":"Esperando a las rebajas.","ex.5d":"120 € ahora|Volver a mirar en enero",
+"ex.6t":"Rutina de movilidad de 15 minutos","ex.6s":"Estiramientos matutinos de YouTube.","ex.6d":"Sin material|Hacerla antes del café",
+"ex.7t":"Por qué nunca terminamos nuestras listas de lectura","ex.7s":"Ensayo sobre guardar frente a hacer.","ex.7d":"",
+"ex.8t":"Orzo al limón en una sola olla","ex.8s":"Pasta rápida para entre semana.","ex.8d":"Orzo|Limón|Parmesano|Espinacas",
+"ex.l1":"Viaje a Lisboa","ex.l2":"Cenas entre semana"
+},
+de:{
+"nav.features":"Funktionen","nav.how":"So funktioniert's","nav.login":"Anmelden","nav.getStarted":"Loslegen","nav.openLibrary":"Meine Bibliothek öffnen","lang.label":"Sprache",
+"hero.eyebrow":"Jetzt speichern · später erledigen","hero.title":"Alles, worauf du [später zurückkommen] wolltest, an einem Ort.",
+"hero.lede":"Füge ein TikTok-Rezept, ein Café von Instagram, einen Produktlink oder einen Screenshot ein. Pocketful sortiert es, behält das Wichtigste und erinnert dich zur richtigen Zeit.",
+"hero.create":"Kostenloses Konto erstellen","hero.demo":"Demo-Konto ausprobieren","hero.note":"Prototyp: Konten und Einträge bleiben nur in diesem Browser.",
+"demo.today":"Heute · Erinnerung","demo.c1s":"Rezepte · 1 von 4 Zutaten abgehakt","demo.c2s":"In „Lissabon-Reise“","demo.c3s":"120 € · auf den Sale warten","demo.c5s":"Ohne Geräte","demo.aria":"Beispiel, wie Pocketful Einträge sortiert",
+"feat.h":"Gemacht für den „schau ich mir später an“-Stapel","feat.sub":"Das meiste Gespeicherte verschwindet in der Fotogalerie oder in Lesezeichen. Pocketful macht daraus eine Liste, die du wirklich abarbeitest.",
+"feat.1h":"Sortiert sich von selbst","feat.1p":"Jeder Link, jede Notiz und jeder Screenshot landet in der richtigen Kategorie: Rezepte, Orte, Anschauen, Lesen, Kaufen oder Ausprobieren. Falsch geraten? Mit einem Tipp ändern.",
+"feat.2h":"Das Nützliche zu jedem Eintrag","feat.2p":"Öffne einen Eintrag, um Titel und Notizen zu bearbeiten und eine Checkliste zu führen: Zutaten, Öffnungszeiten, wo es läuft.",
+"feat.3h":"Erinnerungen, die ankommen","feat.3p":"Wähle einen Tag oder tippe auf „Dieses Wochenende“. Am Tag selbst landet es in deinem Erinnerungs-Postfach, und als Browser-Benachrichtigung, wenn du sie einschaltest.",
+"feat.4h":"Sammlungen zum Teilen","feat.4p":"Fasse Einträge in Listen wie „Lissabon-Reise“ oder „Schnelle Abendessen“ zusammen und teile einen schreibgeschützten Link mit allen, die mitkommen.",
+"how.h":"So funktioniert's","how.sub":"Drei Schritte, und der zweite passiert ohne dich.",
+"how.1b":"Speichern","how.1s":"Link einfügen, Idee tippen oder Screenshot ablegen.","how.2b":"Wird sortiert","how.2s":"Pocketful wählt die Kategorie und zieht Titel und Details wie den Preis heraus.","how.3b":"Erledigen","how.3s":"Lass dich erinnern, hake es ab und sieh, was erledigt ist: „Gekocht“, „Besucht“, „Gesehen“.",
+"closing.h":"Arbeite den Stapel ab, Eintrag für Eintrag.","closing.btn":"Kostenlos loslegen",
+"footer.1":"Pocketful-Prototyp · deine Einträge bleiben in diesem Browser","footer.2":"Exportiere deine Einträge jederzeit über dein Konto.",
+"auth.signupTitle":"Konto erstellen","auth.loginTitle":"Willkommen zurück","auth.signupHint":"Kostenlos, solange es ein Prototyp ist. Deine Einträge bleiben in diesem Browser.","auth.loginHint":"Melde dich an, um deine Einträge zu sehen.","auth.continueHint":"Melde dich an, um weiterzumachen.",
+"auth.name":"Dein Name","auth.email":"E-Mail","auth.password":"Passwort","auth.seed":"Mit Beispiel-Einträgen zum Ausprobieren starten","auth.createBtn":"Konto erstellen","auth.loginBtn":"Anmelden","auth.or":"oder","auth.useDemo":"Demo-Konto verwenden","auth.haveAccount":"Du hast schon ein Konto?","auth.newHere":"Neu hier?","auth.createLink":"Konto erstellen",
+"err.name":"Gib deinen Namen ein.","err.email":"Gib eine gültige E-Mail-Adresse ein, z. B. du@beispiel.de.","err.pw":"Verwende ein Passwort mit mindestens 6 Zeichen.","err.exists":"Mit dieser E-Mail gibt es schon ein Konto. Melde dich stattdessen an.","err.login":"E-Mail und Passwort passen nicht zusammen. Prüfe sie oder erstelle ein Konto.",
+"toast.welcome":"Willkommen, {name}. Deine Bibliothek ist bereit.",
+"app.search":"Einträge durchsuchen","app.inboxAria":"Erinnerungs-Postfach, {n} ungelesen","app.account":"Dein Konto",
+"inbox.title":"Erinnerungen","inbox.readAll":"Alle als gelesen markieren","inbox.due":"fällig {date}","inbox.new":"Neu","inbox.empty":"Noch keine Erinnerungen. Gib einem Eintrag ein Erinnerungsdatum, dann erscheint er an dem Tag hier.",
+"comp.placeholder":"Link einfügen oder Idee tippen … z. B. „neuen Ramen-Laden ausprobieren“","comp.aria":"Link oder Notiz zum Speichern","comp.screenshot":"Screenshot hinzufügen","comp.save":"Speichern",
+"comp.hint":"Sortiert sich von selbst. Ändere die Kategorie auf einer Karte, wenn sie falsch ist. Screenshots kannst du überall in dieses Feld ziehen oder einfügen.","comp.hintList":"Neue Einträge landen in „{list}“ und werden einer Kategorie zugeordnet. Screenshots kannst du überall in dieses Feld ziehen oder einfügen.",
+"comp.attached":"{name} angehängt","comp.remove":"Entfernen","comp.empty":"Füge zuerst einen Link ein, tippe eine Idee oder hänge einen Screenshot an.",
+"rail.show":"Anzeigen","rail.todo":"Offen","rail.done":"Erledigt","rail.all":"Alle","rail.statusAria":"Status","rail.categories":"Kategorien","rail.everything":"Alles","rail.collections":"Sammlungen","rail.new":"+ Neu","rail.newAria":"Neue Sammlung","rail.newPh":"z. B. Lissabon-Reise","rail.add":"Hinzufügen","rail.listsHint":"Fasse Einträge für eine Reise oder ein Projekt zusammen.","rail.shared":"Geteilt","rail.filters":"Filter",
+"main.exBanner":"Einige Einträge sind Beispiele und als „Beispiel“ markiert. Bearbeite sie frei oder entferne sie, wenn du so weit bist.","main.clearEx":"Beispiele entfernen","main.comingUp":"Demnächst","main.comingSub":"Erinnerungen in den nächsten 7 Tagen",
+"count.todo_one":"{n} offen","count.todo_other":"{n} offen","count.done_one":"{n} erledigt","count.done_other":"{n} erledigt","count.all_one":"{n} Eintrag","count.all_other":"{n} Einträge","main.sharedSuffix":" · geteilt",
+"list.share":"Teilen","list.rename":"Umbenennen","list.delete":"Löschen","list.saveName":"Namen speichern","list.cancel":"Abbrechen","list.nameAria":"Name der Sammlung","list.confirmDel":"„{name}“ löschen? Deine Einträge bleiben in deiner Bibliothek.","list.delYes":"Sammlung löschen",
+"empty.search":"Nichts passt zu „{q}“.","empty.listDone":"In dieser Sammlung ist noch nichts erledigt.","empty.list":"Diese Sammlung ist leer. Speichere oben etwas, solange sie geöffnet ist, oder füge Einträge über ihre Detailseite hinzu.","empty.none":"Noch nichts gespeichert. Füge oben deinen ersten Link oder deine erste Idee ein.","empty.load":"Beispiele laden","empty.doneNone":"Hier ist noch nichts abgehakt.","empty.allDone":"Hier ist alles erledigt. Stark.",
+"card.catAria":"Kategorie für {title}","card.example":"Beispiel","card.ticked":"{t} von {n} abgehakt","card.more":"+{n} weitere","card.openLink":"Link öffnen","card.details":"Details","card.open":"Öffnen","card.delete":"Löschen","card.delAria":"{title} löschen","card.shot":"Gespeicherter Screenshot",
+"toast.savedTo":"In {cat} gespeichert","toast.savedToList":"In {cat} und „{list}“ gespeichert","toast.editDetails":"Details bearbeiten","toast.deleted":"Gelöscht.","toast.undo":"Rückgängig","toast.marked":"Als „{done}“ markiert","toast.removedEx_one":"{n} Beispiel entfernt.","toast.removedEx_other":"{n} Beispiele entfernt.","toast.noEx":"Keine Beispiele zum Entfernen.","toast.exAdded":"Beispiele hinzugefügt.","toast.listDeleted":"„{name}“ gelöscht.","toast.moved":"Nach {cat} verschoben.","toast.addedNewList":"Zur neuen Sammlung „{name}“ hinzugefügt.","toast.loggedOut":"Abgemeldet.","toast.allDeleted":"Alle Einträge gelöscht.","toast.accDeleted":"Dein Konto wurde gelöscht.","toast.view":"Ansehen","toast.remindersDue_one":"{n} Erinnerung ist fällig","toast.remindersDue_other":"{n} Erinnerungen sind fällig","toast.reminder":"Erinnerung: {title}","toast.saveGone":"Dieser Eintrag wurde gelöscht.",
+"share.title":"„{name}“ teilen","share.hint":"Wer den Link hat, sieht eine schreibgeschützte Seite dieser Sammlung. Sie aktualisiert sich, wenn du etwas änderst.","share.toggle":"Alle mit dem Link können sie ansehen","share.linkAria":"Link zum Teilen","share.copy":"Link kopieren","share.copied":"Link kopiert.","share.selected":"Link markiert. Drücke Strg+C oder ⌘C zum Kopieren.","share.preview":"Geteilte Seite ansehen","share.protoNote":"Hinweis zum Prototyp: Geteilte Seiten werden in diesem Browser gespeichert, teste den Link also hier.","share.off":"Teilen ist aus. Schalte es ein, um einen Link zu bekommen.","share.done":"Fertig",
+"detail.gone":"Diesen Eintrag gibt es nicht mehr. Vielleicht wurde er gelöscht.","detail.back":"← Zurück zur Bibliothek","detail.backTo":"← Zurück zu {name}","detail.saved":"Gespeichert","detail.titleAria":"Titel","detail.summary":"Zusammenfassung","detail.summaryPh":"Eine Zeile dazu, warum du es gespeichert hast","detail.note":"Deine Notiz","detail.notePh":"Was du dir merken willst: wer es empfohlen hat, was du bestellen willst …","detail.checklist":"Checkliste","detail.checkProgress":"{t} von {n} erledigt","detail.checkEmpty":"Zutaten, Öffnungszeiten, Größen, wo es läuft …","detail.doneAria":"Erledigt: {t}","detail.itemAria":"Checklisten-Punkt","detail.removeAria":"{t} entfernen","detail.addPh":"Punkt hinzufügen","detail.newItemAria":"Neuer Checklisten-Punkt","detail.add":"Hinzufügen","detail.status":"Status","detail.markAs":"Als „{done}“ markieren","detail.openOriginal":"Originallink öffnen","detail.reminder":"Erinnerung","detail.remindAria":"Erinnerungsdatum",
+"q.today":"Heute","q.tomorrow":"Morgen","q.weekend":"Dieses Wochenende","q.nextWeek":"Nächste Woche","q.clear":"Entfernen",
+"detail.remindOn":"Erinnert dich am {date}.","detail.overdue":"Überfällig seit {date}.","detail.noRemind":"Keine Erinnerung gesetzt.","detail.collections":"Sammlungen","detail.noLists":"Noch keine Sammlungen.","detail.newListPh":"Neue Sammlung","detail.about":"Über diesen Eintrag","detail.savedOn":"Gespeichert","detail.from":"Quelle","detail.delete":"Diesen Eintrag löschen","detail.category":"Kategorie","detail.shot":"Dein Screenshot",
+"when.overdue":"Überfällig","when.today":"Heute","when.tomorrow":"Morgen","det.price":"Preis: {p}",
+"acct.title":"Dein Konto","acct.profile":"Profil","acct.name":"Name","acct.email":"E-Mail","acct.profileSaved":"Profil gespeichert.","acct.saveProfile":"Profil speichern","acct.logout":"Abmelden",
+"acct.appearance":"Darstellung und Sprache","acct.mode":"Hell oder dunkel","mode.auto":"Automatisch","mode.light":"Hell","mode.dark":"Dunkel","acct.palette":"Farbschema","acct.paletteHint":"Gedeckte Töne für Buttons, Links und Hintergrund.","acct.langHint":"Übersetzt Menüs und Buttons. Deine eigenen Einträge bleiben, wie du sie geschrieben hast.",
+"pal.slate":"Schiefer","pal.sage":"Salbei","pal.clay":"Ton","pal.plum":"Pflaume","pal.teal":"Petrol","pal.ochre":"Ocker","pal.rose":"Altrosa","pal.graphite":"Graphit",
+"acct.notifs":"Erinnerungen und Benachrichtigungen","acct.notifHint":"Erinnerungen erscheinen immer in deinem Postfach (die Glocke). Browser-Benachrichtigungen erscheinen zusätzlich, wenn Pocketful in einem Tab geöffnet ist.","acct.browserNotifs":"Browser-Benachrichtigungen","st.on":"An","st.blocked":"Vom Browser blockiert","st.unsupported":"Hier nicht unterstützt","st.off":"Aus","acct.sent":"Gesendete Erinnerungen","acct.notifOn":"Benachrichtigungen einschalten","acct.notifOff":"Benachrichtigungen ausschalten","acct.clearInbox":"Postfach leeren",
+"notif.unsupported":"Dieser Browser unterstützt keine Benachrichtigungen. Erinnerungen erscheinen weiterhin im Postfach.","notif.on":"Browser-Benachrichtigungen sind an.","notif.blocked":"Dein Browser hat Benachrichtigungen für diese Seite blockiert. Erinnerungen erscheinen weiterhin im Postfach. Um sie zu erlauben, ändere die Benachrichtigungs-Einstellung für diese Seite in deinem Browser.","notif.cant":"Benachrichtigungen lassen sich auf dieser Seite nicht einschalten. Erinnerungen erscheinen weiterhin im Postfach.","notif.off":"Browser-Benachrichtigungen sind aus.","notif.testBody":"Benachrichtigungen sind an. Du bekommst eine, wenn eine Erinnerung fällig ist.","notif.title":"Pocketful-Erinnerung",
+"acct.tools":"Test-Werkzeuge für den Prototyp","acct.toolsHint":"Stell den Kalender vor, um Erinnerungen ohne Warten zu testen. Fällige Erinnerungen landen sofort im Postfach.","acct.minus1":"− 1 Tag","acct.plus1":"+ 1 Tag","acct.plus7":"+ 1 Woche","acct.realToday":"Zurück zu heute","acct.pretending":"Simuliert: {n} Tage","acct.addEx":"Beispiele hinzufügen","acct.rmEx":"Beispiele entfernen","acct.wipe":"Alle Einträge löschen","acct.wipeConfirm":"{n} Einträge und {l} Sammlungen löschen? Das lässt sich nicht rückgängig machen.","acct.wipeYes":"Alles löschen",
+"acct.export":"Einträge exportieren","acct.exportHint":"Deine Liste gehört dir. Kopiere sie als CSV für eine Tabelle oder als JSON für eine andere App.","acct.showCsv":"CSV anzeigen","acct.showJson":"JSON anzeigen","acct.copy":"Kopieren","acct.showingCsv":"CSV wird angezeigt","acct.showingJson":"JSON wird angezeigt","acct.copied":"Kopiert.","acct.selected":"Markiert. Drücke Strg+C oder ⌘C zum Kopieren.",
+"acct.delete":"Konto löschen","acct.deleteHint":"Entfernt dein Konto, deine Einträge und geteilten Links aus diesem Browser.","acct.deleteConfirm":"Dein Konto endgültig löschen?","acct.deleteYes":"Mein Konto löschen",
+"shared.eyebrow":"Geteilte Sammlung · schreibgeschützt","shared.by_one":"Geteilt von {owner} · {n} Eintrag · aktualisiert {date}","shared.by_other":"Geteilt von {owner} · {n} Einträge · aktualisiert {date}","shared.empty":"Diese Sammlung ist gerade leer.","shared.cta":"Führe deine eigene Liste mit Dingen zum Ausprobieren.","shared.back":"Zurück zu meiner Bibliothek","shared.make":"Eigenes Pocketful erstellen","shared.goneH":"Dieser Link ist nicht mehr geteilt","shared.goneP":"Die Person hat das Teilen beendet oder die Sammlung gelöscht.","shared.go":"Zu Pocketful",
+"cat.Recipes":"Rezepte","cat.Places":"Orte","cat.Watch":"Anschauen","cat.Read":"Lesen","cat.Shopping":"Einkaufen","cat.Workouts":"Training","cat.Ideas":"Ideen",
+"done.Recipes":"Gekocht","done.Places":"Besucht","done.Watch":"Gesehen","done.Read":"Gelesen","done.Shopping":"Gekauft","done.Workouts":"Gemacht","done.Ideas":"Erledigt",
+"ex.1t":"Knusprige Gochujang-Kichererbsen","ex.1s":"Blech-Abendessen in 20 Minuten aus einem TikTok-Video.","ex.1d":"1 Dose Kichererbsen|2 EL Gochujang|1 EL Honig|Frühlingszwiebeln",
+"ex.2t":"Buchcafé auf dem Dach","ex.2s":"Café mit Leseterrasse, aus einem Instagram-Reel gespeichert.","ex.2d":"Bis 22 Uhr geöffnet|Am Wochenende einen Fensterplatz reservieren",
+"ex.3t":"Time Out Market, Lissabon","ex.3s":"Markthalle am Cais do Sodré mit Dutzenden Ständen.","ex.3d":"Vor 12:30 Uhr hingehen, um einen Tisch zu bekommen|Die Pastéis de Nata probieren",
+"ex.4t":"Slow Horses, Staffel 4","ex.4s":"Spionageserie, die ein Freund empfohlen hat.","ex.4d":"Apple TV+",
+"ex.5t":"Bettwäsche aus Leinen","ex.5s":"Warte auf den Sale.","ex.5d":"Gerade 120 €|Im Januar nochmal schauen",
+"ex.6t":"15-Minuten-Mobility-Routine","ex.6s":"Morgendliche Dehnroutine von YouTube.","ex.6d":"Ohne Geräte|Vor dem Kaffee machen",
+"ex.7t":"Warum wir unsere Leselisten nie abarbeiten","ex.7s":"Essay über Speichern und Tun.","ex.7d":"",
+"ex.8t":"Zitronen-Orzo aus einem Topf","ex.8s":"Schnelle Pasta für unter der Woche.","ex.8d":"Orzo|Zitrone|Parmesan|Spinat",
+"ex.l1":"Lissabon-Reise","ex.l2":"Schnelle Abendessen"
+},
+pt:{
+"nav.features":"Recursos","nav.how":"Como funciona","nav.login":"Entrar","nav.getStarted":"Começar","nav.openLibrary":"Abrir minha biblioteca","lang.label":"Idioma",
+"hero.eyebrow":"Salve agora · faça depois","hero.title":"Tudo o que você queria [ver depois], em um só bolso.",
+"hero.lede":"Cole uma receita do TikTok, um café do Instagram, o link de um produto ou um print. O Pocketful organiza, guarda o que importa e te lembra na hora certa.",
+"hero.create":"Criar conta grátis","hero.demo":"Testar a conta demo","hero.note":"Protótipo: contas e itens salvos ficam só neste navegador.",
+"demo.today":"Hoje · lembrete","demo.c1s":"Receitas · 1 de 4 ingredientes marcados","demo.c2s":"Em “Viagem a Lisboa”","demo.c3s":"R$ 600 · esperar a promoção","demo.c5s":"Sem equipamento","demo.aria":"Exemplo de como o Pocketful organiza itens salvos",
+"feat.h":"Feito para a pilha do “vejo depois”","feat.sub":"Quase tudo que a gente salva some na galeria ou nos favoritos. O Pocketful transforma isso numa lista que você vai mesmo cumprir.",
+"feat.1h":"Se organiza sozinho","feat.1p":"Cada link, nota ou print vai para a categoria certa: receitas, lugares, para assistir, ler, comprar ou testar. Errou? Mude com um toque.",
+"feat.2h":"O que importa de cada item","feat.2p":"Abra qualquer item para editar o título e as notas e manter uma checklist: ingredientes, horários, onde assistir.",
+"feat.3h":"Lembretes que aparecem","feat.3p":"Escolha um dia ou toque em “Este fim de semana”. No dia, ele aparece na sua caixa de lembretes, e como notificação do navegador se você ativar.",
+"feat.4h":"Coleções para compartilhar","feat.4p":"Agrupe itens em listas como “Viagem a Lisboa” ou “Jantares rápidos” e compartilhe um link só para visualização com quem vai junto.",
+"how.h":"Como funciona","how.sub":"Três passos, e o segundo acontece sem você.",
+"how.1b":"Salve","how.1s":"Cole um link, digite uma ideia ou solte um print.","how.2b":"É organizado","how.2s":"O Pocketful escolhe a categoria e tira um título e detalhes como o preço.","how.3b":"Faça","how.3s":"Receba o lembrete, marque como feito e veja o que já fez: “Fiz”, “Fui”, “Assisti”.",
+"closing.h":"Esvazie a pilha, um item de cada vez.","closing.btn":"Comece grátis",
+"footer.1":"Protótipo do Pocketful · seus itens ficam neste navegador","footer.2":"Exporte seus itens quando quiser na página da sua conta.",
+"auth.signupTitle":"Crie sua conta","auth.loginTitle":"Que bom te ver de novo","auth.signupHint":"Grátis enquanto é protótipo. Seus itens ficam neste navegador.","auth.loginHint":"Entre para ver seus itens.","auth.continueHint":"Entre para continuar.",
+"auth.name":"Seu nome","auth.email":"E-mail","auth.password":"Senha","auth.seed":"Começar com itens de exemplo para explorar","auth.createBtn":"Criar conta","auth.loginBtn":"Entrar","auth.or":"ou","auth.useDemo":"Usar a conta demo","auth.haveAccount":"Já tem conta?","auth.newHere":"Primeira vez aqui?","auth.createLink":"Criar uma conta",
+"err.name":"Informe seu nome.","err.email":"Digite um e-mail válido, como voce@exemplo.com.","err.pw":"Use uma senha com pelo menos 6 caracteres.","err.exists":"Já existe uma conta com esse e-mail. Entre em vez disso.","err.login":"E-mail e senha não conferem. Verifique ou crie uma conta.",
+"toast.welcome":"Boas-vindas, {name}. Sua biblioteca está pronta.",
+"app.search":"Buscar nos seus itens","app.inboxAria":"Caixa de lembretes, {n} não lidos","app.account":"Sua conta",
+"inbox.title":"Lembretes","inbox.readAll":"Marcar tudo como lido","inbox.due":"para {date}","inbox.new":"Novo","inbox.empty":"Nenhum lembrete ainda. Defina uma data de lembrete em qualquer item e ele aparece aqui no dia.",
+"comp.placeholder":"Cole um link ou digite uma ideia… ex.: “experimentar o lámen novo da esquina”","comp.aria":"Link ou nota para salvar","comp.screenshot":"Adicionar print","comp.save":"Salvar",
+"comp.hint":"Se organiza sozinho. Mude a categoria de qualquer cartão se errar. Solte ou cole um print em qualquer lugar deste quadro.","comp.hintList":"Novos itens vão para “{list}” e são organizados por categoria. Solte ou cole um print em qualquer lugar deste quadro.",
+"comp.attached":"{name} anexado","comp.remove":"Remover","comp.empty":"Primeiro cole um link, digite uma ideia ou adicione um print.",
+"rail.show":"Mostrar","rail.todo":"A fazer","rail.done":"Feito","rail.all":"Tudo","rail.statusAria":"Status","rail.categories":"Categorias","rail.everything":"Tudo","rail.collections":"Coleções","rail.new":"+ Nova","rail.newAria":"Nova coleção","rail.newPh":"ex.: Viagem a Lisboa","rail.add":"Adicionar","rail.listsHint":"Agrupe itens para uma viagem ou um projeto.","rail.shared":"Compartilhada","rail.filters":"Filtros",
+"main.exBanner":"Alguns itens são exemplos, marcados como “Exemplo”. Edite à vontade ou apague quando quiser.","main.clearEx":"Apagar exemplos","main.comingUp":"Em breve","main.comingSub":"Lembretes dos próximos 7 dias",
+"count.todo_one":"{n} a fazer","count.todo_other":"{n} a fazer","count.done_one":"{n} feito","count.done_other":"{n} feitos","count.all_one":"{n} item","count.all_other":"{n} itens","main.sharedSuffix":" · compartilhada",
+"list.share":"Compartilhar","list.rename":"Renomear","list.delete":"Excluir","list.saveName":"Salvar nome","list.cancel":"Cancelar","list.nameAria":"Nome da coleção","list.confirmDel":"Excluir “{name}”? Seus itens continuam na biblioteca.","list.delYes":"Excluir coleção",
+"empty.search":"Nada encontrado para “{q}”.","empty.listDone":"Nada feito nesta coleção ainda.","empty.list":"Esta coleção está vazia. Salve algo acima com ela aberta, ou adicione itens pela página de detalhes.","empty.none":"Nada salvo ainda. Cole acima seu primeiro link ou ideia.","empty.load":"Carregar exemplos","empty.doneNone":"Nada marcado aqui ainda.","empty.allDone":"Tudo feito por aqui. Boa!",
+"card.catAria":"Categoria de {title}","card.example":"Exemplo","card.ticked":"{t} de {n} marcados","card.more":"+{n} mais","card.openLink":"Abrir link","card.details":"Detalhes","card.open":"Abrir","card.delete":"Excluir","card.delAria":"Excluir {title}","card.shot":"Print salvo",
+"toast.savedTo":"Salvo em {cat}","toast.savedToList":"Salvo em {cat} e “{list}”","toast.editDetails":"Editar detalhes","toast.deleted":"Excluído.","toast.undo":"Desfazer","toast.marked":"Marcado como “{done}”","toast.removedEx_one":"{n} exemplo removido.","toast.removedEx_other":"{n} exemplos removidos.","toast.noEx":"Não há exemplos para remover.","toast.exAdded":"Exemplos adicionados.","toast.listDeleted":"“{name}” excluída.","toast.moved":"Movido para {cat}.","toast.addedNewList":"Adicionado à nova coleção “{name}”.","toast.loggedOut":"Você saiu.","toast.allDeleted":"Todos os itens foram excluídos.","toast.accDeleted":"Sua conta foi excluída.","toast.view":"Ver","toast.remindersDue_one":"Você tem {n} lembrete","toast.remindersDue_other":"Você tem {n} lembretes","toast.reminder":"Lembrete: {title}","toast.saveGone":"Esse item foi excluído.",
+"share.title":"Compartilhar “{name}”","share.hint":"Quem tiver o link vê uma página só para visualização desta coleção. Ela se atualiza sempre que você muda algo.","share.toggle":"Qualquer pessoa com o link pode ver","share.linkAria":"Link para compartilhar","share.copy":"Copiar link","share.copied":"Link copiado.","share.selected":"Link selecionado. Pressione Ctrl+C ou ⌘C para copiar.","share.preview":"Ver a página compartilhada","share.protoNote":"Nota do protótipo: páginas compartilhadas ficam salvas neste navegador, então teste o link aqui.","share.off":"O compartilhamento está desligado. Ligue para gerar um link.","share.done":"Pronto",
+"detail.gone":"Esse item não existe mais. Talvez tenha sido excluído.","detail.back":"← Voltar para a biblioteca","detail.backTo":"← Voltar para {name}","detail.saved":"Salvo","detail.titleAria":"Título","detail.summary":"Resumo","detail.summaryPh":"Uma linha sobre por que você salvou","detail.note":"Sua nota","detail.notePh":"O que quiser lembrar: quem indicou, o que pedir…","detail.checklist":"Checklist","detail.checkProgress":"{t} de {n} feitos","detail.checkEmpty":"Ingredientes, horários, tamanhos, onde assistir…","detail.doneAria":"Feito: {t}","detail.itemAria":"Item da checklist","detail.removeAria":"Remover {t}","detail.addPh":"Adicionar um item","detail.newItemAria":"Novo item da checklist","detail.add":"Adicionar","detail.status":"Status","detail.markAs":"Marcar como “{done}”","detail.openOriginal":"Abrir link original","detail.reminder":"Lembrete","detail.remindAria":"Data do lembrete",
+"q.today":"Hoje","q.tomorrow":"Amanhã","q.weekend":"Este fim de semana","q.nextWeek":"Semana que vem","q.clear":"Limpar",
+"detail.remindOn":"Lembrete em {date}.","detail.overdue":"Atrasado desde {date}.","detail.noRemind":"Nenhum lembrete.","detail.collections":"Coleções","detail.noLists":"Nenhuma coleção ainda.","detail.newListPh":"Nova coleção","detail.about":"Sobre este item","detail.savedOn":"Salvo em","detail.from":"Origem","detail.delete":"Excluir este item","detail.category":"Categoria","detail.shot":"Seu print",
+"when.overdue":"Atrasado","when.today":"Hoje","when.tomorrow":"Amanhã","det.price":"Preço: {p}",
+"acct.title":"Sua conta","acct.profile":"Perfil","acct.name":"Nome","acct.email":"E-mail","acct.profileSaved":"Perfil salvo.","acct.saveProfile":"Salvar perfil","acct.logout":"Sair",
+"acct.appearance":"Aparência e idioma","acct.mode":"Claro ou escuro","mode.auto":"Automático","mode.light":"Claro","mode.dark":"Escuro","acct.palette":"Tema de cores","acct.paletteHint":"Tons suaves para botões, links e fundo.","acct.langHint":"Traduz menus e botões. Seus itens ficam do jeito que você escreveu.",
+"pal.slate":"Ardósia","pal.sage":"Sálvia","pal.clay":"Argila","pal.plum":"Ameixa","pal.teal":"Azul-petróleo","pal.ochre":"Ocre","pal.rose":"Rosé","pal.graphite":"Grafite",
+"acct.notifs":"Lembretes e notificações","acct.notifHint":"Os lembretes sempre aparecem na sua caixa (o sino). As notificações do navegador também aparecem quando o Pocketful está aberto em uma aba.","acct.browserNotifs":"Notificações do navegador","st.on":"Ligadas","st.blocked":"Bloqueadas pelo navegador","st.unsupported":"Sem suporte aqui","st.off":"Desligadas","acct.sent":"Lembretes enviados","acct.notifOn":"Ligar notificações","acct.notifOff":"Desligar notificações","acct.clearInbox":"Limpar caixa",
+"notif.unsupported":"Este navegador não suporta notificações. Os lembretes continuam aparecendo na sua caixa.","notif.on":"As notificações do navegador estão ligadas.","notif.blocked":"Seu navegador bloqueou notificações nesta página. Os lembretes continuam aparecendo na sua caixa. Para permitir, mude a configuração de notificações deste site no navegador.","notif.cant":"Não é possível ligar notificações nesta página. Os lembretes continuam aparecendo na sua caixa.","notif.off":"As notificações do navegador estão desligadas.","notif.testBody":"Notificações ligadas. Você vai receber uma quando um lembrete vencer.","notif.title":"Lembrete do Pocketful",
+"acct.tools":"Ferramentas de teste do protótipo","acct.toolsHint":"Avance o calendário para testar lembretes sem esperar. Lembretes vencidos chegam na caixa na hora.","acct.minus1":"− 1 dia","acct.plus1":"+ 1 dia","acct.plus7":"+ 1 semana","acct.realToday":"Voltar para hoje","acct.pretending":"Simulando: {n} dias","acct.addEx":"Adicionar exemplos","acct.rmEx":"Remover exemplos","acct.wipe":"Excluir todos os itens","acct.wipeConfirm":"Excluir {n} itens e {l} coleções? Não dá para desfazer.","acct.wipeYes":"Excluir tudo",
+"acct.export":"Exportar seus itens","acct.exportHint":"Sua lista é sua. Copie em CSV para uma planilha ou em JSON para outro app.","acct.showCsv":"Mostrar CSV","acct.showJson":"Mostrar JSON","acct.copy":"Copiar","acct.showingCsv":"Mostrando CSV","acct.showingJson":"Mostrando JSON","acct.copied":"Copiado.","acct.selected":"Selecionado. Pressione Ctrl+C ou ⌘C para copiar.",
+"acct.delete":"Excluir conta","acct.deleteHint":"Remove sua conta, seus itens e links compartilhados deste navegador.","acct.deleteConfirm":"Excluir sua conta de vez?","acct.deleteYes":"Excluir minha conta",
+"shared.eyebrow":"Coleção compartilhada · só visualização","shared.by_one":"Compartilhada por {owner} · {n} item · atualizada {date}","shared.by_other":"Compartilhada por {owner} · {n} itens · atualizada {date}","shared.empty":"Esta coleção está vazia no momento.","shared.cta":"Tenha sua própria lista de coisas para experimentar.","shared.back":"Voltar para minha biblioteca","shared.make":"Criar meu Pocketful","shared.goneH":"Este link não está mais compartilhado","shared.goneP":"A pessoa desligou o compartilhamento ou excluiu a coleção.","shared.go":"Ir para o Pocketful",
+"cat.Recipes":"Receitas","cat.Places":"Lugares","cat.Watch":"Assistir","cat.Read":"Ler","cat.Shopping":"Compras","cat.Workouts":"Treinos","cat.Ideas":"Ideias",
+"done.Recipes":"Fiz","done.Places":"Fui","done.Watch":"Assisti","done.Read":"Li","done.Shopping":"Comprei","done.Workouts":"Treinei","done.Ideas":"Feito",
+"ex.1t":"Grão-de-bico crocante com gochujang","ex.1s":"Jantar de assadeira em 20 minutos, de um vídeo do TikTok.","ex.1d":"1 lata de grão-de-bico|2 colheres (sopa) de gochujang|1 colher (sopa) de mel|Cebolinha",
+"ex.2t":"Café-livraria no terraço","ex.2s":"Café com terraço para leitura, salvo de um reel do Instagram.","ex.2d":"Aberto até 22h|Reservar mesa na janela nos fins de semana",
+"ex.3t":"Time Out Market, Lisboa","ex.3s":"Mercado gastronômico no Cais do Sodré, com dezenas de bancas.","ex.3d":"Chegar antes das 12h30 para pegar mesa|Provar os pastéis de nata",
+"ex.4t":"Slow Horses, 4ª temporada","ex.4s":"Série de espionagem que um amigo indicou.","ex.4d":"Apple TV+",
+"ex.5t":"Jogo de cama de linho","ex.5s":"Esperando uma promoção.","ex.5d":"R$ 600 agora|Olhar de novo em janeiro",
+"ex.6t":"Rotina de mobilidade de 15 minutos","ex.6s":"Alongamento matinal do YouTube.","ex.6d":"Sem equipamento|Fazer antes do café",
+"ex.7t":"Por que nunca terminamos nossas listas de leitura","ex.7s":"Ensaio sobre salvar versus fazer.","ex.7d":"",
+"ex.8t":"Orzo com limão numa panela só","ex.8s":"Massa rápida para dia de semana.","ex.8d":"Orzo|Limão|Parmesão|Espinafre",
+"ex.l1":"Viagem a Lisboa","ex.l2":"Jantares rápidos"
+}
+};
+
+/* image feature strings */
+const I18N_PATCH={
+en:{"img.title":"Images","img.add":"Add images","img.hint":"Photos, screenshots, anything that helps you remember it. Drop, paste or pick up to {max} images.","img.cover":"Cover","img.makeCover":"Make cover","img.remove":"Remove","img.removeAria":"Remove image {n}","img.openAria":"Open image {n}","img.limit":"You can add up to {max} images to a save.","img.added_one":"{n} image added.","img.added_other":"{n} images added.","img.close":"Close","img.prev":"Previous","img.next":"Next","img.alt":"Image {n} for {title}","comp.screenshot":"Add images","comp.attached_one":"{n} image attached","comp.attached_other":"{n} images attached","err.storage":"This browser's storage is full. Remove some images or saves, then try again.",
+"comp.hint":"It sorts itself. Change the category on any card if it guesses wrong. Drop or paste images anywhere in this box.","comp.hintList":"New saves go into “{list}” and get sorted into a category. Drop or paste images anywhere in this box."},
+fr:{"img.title":"Images","img.add":"Ajouter des images","img.hint":"Photos, captures ou tout ce qui vous aide à vous en souvenir. Déposez, collez ou choisissez jusqu'à {max} images.","img.cover":"Couverture","img.makeCover":"Mettre en couverture","img.remove":"Retirer","img.removeAria":"Retirer l'image {n}","img.openAria":"Ouvrir l'image {n}","img.limit":"Vous pouvez ajouter jusqu'à {max} images par enregistrement.","img.added_one":"{n} image ajoutée.","img.added_other":"{n} images ajoutées.","img.close":"Fermer","img.prev":"Précédente","img.next":"Suivante","img.alt":"Image {n} de {title}","comp.screenshot":"Ajouter des images","comp.attached_one":"{n} image jointe","comp.attached_other":"{n} images jointes","err.storage":"Le stockage de ce navigateur est plein. Retirez des images ou des enregistrements, puis réessayez.",
+"comp.hint":"Ça se classe tout seul. Changez la catégorie d'une carte si elle se trompe. Déposez ou collez des images n'importe où dans ce cadre.","comp.hintList":"Les nouveaux enregistrements vont dans « {list} » et sont classés par catégorie. Déposez ou collez des images n'importe où dans ce cadre."},
+es:{"img.title":"Imágenes","img.add":"Añadir imágenes","img.hint":"Fotos, capturas o lo que te ayude a recordarlo. Suelta, pega o elige hasta {max} imágenes.","img.cover":"Portada","img.makeCover":"Usar como portada","img.remove":"Quitar","img.removeAria":"Quitar la imagen {n}","img.openAria":"Abrir la imagen {n}","img.limit":"Puedes añadir hasta {max} imágenes por elemento.","img.added_one":"Se añadió {n} imagen.","img.added_other":"Se añadieron {n} imágenes.","img.close":"Cerrar","img.prev":"Anterior","img.next":"Siguiente","img.alt":"Imagen {n} de {title}","comp.screenshot":"Añadir imágenes","comp.attached_one":"{n} imagen adjunta","comp.attached_other":"{n} imágenes adjuntas","err.storage":"El almacenamiento de este navegador está lleno. Quita algunas imágenes o elementos y vuelve a intentarlo.",
+"comp.hint":"Se clasifica solo. Cambia la categoría de cualquier tarjeta si se equivoca. Suelta o pega imágenes en cualquier parte de este recuadro.","comp.hintList":"Lo nuevo va a «{list}» y se clasifica por categoría. Suelta o pega imágenes en cualquier parte de este recuadro."},
+de:{"img.title":"Bilder","img.add":"Bilder hinzufügen","img.hint":"Fotos, Screenshots oder alles, was dir beim Erinnern hilft. Ziehe, füge ein oder wähle bis zu {max} Bilder.","img.cover":"Titelbild","img.makeCover":"Als Titelbild","img.remove":"Entfernen","img.removeAria":"Bild {n} entfernen","img.openAria":"Bild {n} öffnen","img.limit":"Du kannst bis zu {max} Bilder pro Eintrag hinzufügen.","img.added_one":"{n} Bild hinzugefügt.","img.added_other":"{n} Bilder hinzugefügt.","img.close":"Schließen","img.prev":"Zurück","img.next":"Weiter","img.alt":"Bild {n} zu {title}","comp.screenshot":"Bilder hinzufügen","comp.attached_one":"{n} Bild angehängt","comp.attached_other":"{n} Bilder angehängt","err.storage":"Der Speicher dieses Browsers ist voll. Entferne einige Bilder oder Einträge und versuche es noch einmal.",
+"comp.hint":"Sortiert sich von selbst. Ändere die Kategorie auf einer Karte, wenn sie falsch ist. Bilder kannst du überall in dieses Feld ziehen oder einfügen.","comp.hintList":"Neue Einträge landen in „{list}“ und werden einer Kategorie zugeordnet. Bilder kannst du überall in dieses Feld ziehen oder einfügen."},
+pt:{"img.title":"Imagens","img.add":"Adicionar imagens","img.hint":"Fotos, prints ou o que te ajudar a lembrar. Solte, cole ou escolha até {max} imagens.","img.cover":"Capa","img.makeCover":"Usar como capa","img.remove":"Remover","img.removeAria":"Remover imagem {n}","img.openAria":"Abrir imagem {n}","img.limit":"Você pode adicionar até {max} imagens por item.","img.added_one":"{n} imagem adicionada.","img.added_other":"{n} imagens adicionadas.","img.close":"Fechar","img.prev":"Anterior","img.next":"Próxima","img.alt":"Imagem {n} de {title}","comp.screenshot":"Adicionar imagens","comp.attached_one":"{n} imagem anexada","comp.attached_other":"{n} imagens anexadas","err.storage":"O armazenamento deste navegador está cheio. Remova algumas imagens ou itens e tente de novo.",
+"comp.hint":"Se organiza sozinho. Mude a categoria de qualquer cartão se errar. Solte ou cole imagens em qualquer lugar deste quadro.","comp.hintList":"Novos itens vão para “{list}” e são organizados por categoria. Solte ou cole imagens em qualquer lugar deste quadro."}
+};
+for(const l in I18N_PATCH)Object.assign(I18N[l],I18N_PATCH[l]);
+
+/* ================= data & helpers ================= */
+const CATS=[
+  {id:"Recipes",color:"#C47A52"},{id:"Places",color:"#5A9677"},{id:"Watch",color:"#8169B3"},
+  {id:"Read",color:"#5A82B0"},{id:"Shopping",color:"#B5668A"},{id:"Workouts",color:"#AE9142"},{id:"Ideas",color:"#767D8E"}
+];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const PALETTES=["slate","sage","clay","plum","teal","ochre","rose","graphite"];
+const LANGS=[["en","English"],["fr","Français"],["es","Español"],["de","Deutsch"],["pt","Português (Brasil)"]];
+const LOCALE={en:undefined,fr:"fr-FR",es:"es-ES",de:"de-DE",pt:"pt-BR"};
+const root=document.getElementById("root");
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function domain(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch{return ""}}
+const LOGO=`<span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v6a7 7 0 0 1-14 0z"/><path d="M9 9l3 3 3-3"/></svg></span>`;
+const ICON_BELL=`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`;
+const ICON_LIST=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>`;
+const ICON_SHARE=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12v8h16v-8M12 3v12M7 8l5-5 5 5"/></svg>`;
+const ICON_IMG=`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>`;
+const MAX_IMG=6;
+const ICON_GLOBE=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`;
+
+/* storage: localStorage with in-memory fallback */
+const mem={};
+function sget(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch{}return mem[k]??d}
+function sset(k,v){mem[k]=v;try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+
+/* language */
+let lang=sget("pf:lang",null);
+if(!LOCALE.hasOwnProperty(lang)){const n=(navigator.language||"en").slice(0,2).toLowerCase();lang=LOCALE.hasOwnProperty(n)?n:"en"}
+function t(k,v){const d=I18N[lang]||I18N.en;let s=d[k]??I18N.en[k];if(s==null)return k;if(v)s=s.replace(/\{(\w+)\}/g,(m,x)=>x in v?v[x]:m);return s}
+function tn(k,n,v={}){const one=(lang==="fr"||lang==="pt")?n<2:n===1;return t(k+(one?"_one":"_other"),{...v,n})}
+const catName=id=>t("cat."+id),doneName=id=>t("done."+id);
+const langSelect=id=>`<label class="lang-sel">${ICON_GLOBE}<span class="sr">${t("lang.label")}</span><select id="${id}" data-change="lang" aria-label="${t("lang.label")}">${LANGS.map(([c,n])=>`<option value="${c}" ${c===lang?"selected":""}>${n}</option>`).join("")}</select></label>`;
+
+/* appearance */
+const HOST_THEME=document.documentElement.getAttribute("data-theme");
+function applyPrefs(){
+  const r=document.documentElement;const m=sget("pf:mode","auto");
+  if(m==="light"||m==="dark")r.setAttribute("data-theme",m);else if(HOST_THEME)r.setAttribute("data-theme",HOST_THEME);else r.removeAttribute("data-theme");
+  const p=sget("pf:palette","slate");r.setAttribute("data-palette",PALETTES.includes(p)?p:"slate");
+  r.lang=lang==="pt"?"pt-BR":lang;
+}
+applyPrefs();
+
+/* dates (with the "pretend today is" offset for testing reminders) */
+const offset=()=>Number(sget("pf:offset",0))||0;
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function day(n=0){const d=new Date();d.setDate(d.getDate()+offset()+n);return ymd(d)}
+function fmt(d,long){return new Date(d+"T12:00").toLocaleDateString(LOCALE[lang],long?{weekday:"long",day:"numeric",month:"long",year:"numeric"}:{weekday:"short",day:"numeric",month:"short"})}
+function stamp(ms){return new Date(ms).toLocaleString(LOCALE[lang],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+function when(d){const tdy=day();if(d<tdy)return t("when.overdue");if(d===tdy)return t("when.today");if(d===day(1))return t("when.tomorrow");return fmt(d)}
+function nextSat(){const d=new Date();d.setDate(d.getDate()+offset());return day(((6-d.getDay()+7)%7)||7)}
+
+/* ================= state ================= */
+let S={user:null,db:null};
+let ui={cat:"All",status:"todo",q:"",list:null,renaming:false,confirmDel:false,newList:false,inbox:false,itemId:null,afterLogin:null};
+let pendingImgs=[];
+
+function users(){return sget("pf:users",{})}
+function loadUser(){
+  const e=sget("pf:session",null);const u=e&&users()[e];
+  if(!u){S.user=null;S.db=null;return}
+  if(S.user&&S.user.email===e&&S.db)return;
+  S.user=u;
+  S.db=sget("pf:db:"+e,null)||{items:[],lists:[],inbox:[],notifOn:false};
+  S.db.items.forEach(i=>{i.details=(i.details||[]).map(d=>typeof d==="string"?{t:d,done:false}:d);i.lists=i.lists||[];if(!Array.isArray(i.images))i.images=i.thumb?[i.thumb]:[];delete i.thumb});
+}
+let storageWarned=0;
+function save(){if(!S.user)return;if(!sset("pf:db:"+S.user.email,S.db)&&Date.now()-storageWarned>8000){storageWarned=Date.now();setTimeout(()=>toast(t("err.storage")),50)}syncShares()}
+function syncShares(){S.db.lists.forEach(l=>{if(l.shared)sset("pf:share:"+l.shareId,{name:l.name,owner:S.user.name,updated:Date.now(),items:S.db.items.filter(i=>i.lists.includes(l.id))})})}
+function findItem(id){return S.db&&S.db.items.find(i=>i.id===id)}
+
+function sampleData(){
+  const L1=uid("l"),L2=uid("l"),now=Date.now();
+  const mk=(n,o)=>({id:uid("s"),url:"",note:"",images:[],done:false,remindOn:"",createdAt:now-n*36e5*9,example:true,
+    title:t(`ex.${n}t`),summary:t(`ex.${n}s`),details:t(`ex.${n}d`).split("|").filter(Boolean).map((x,k)=>({t:x,done:n===1&&k===0})),...o,lists:o.lists||[]});
+  return {lists:[{id:L1,name:t("ex.l1"),shared:false,shareId:uid("x")},{id:L2,name:t("ex.l2"),shared:false,shareId:uid("x")}],
+  items:[
+    mk(1,{category:"Recipes",url:"https://www.tiktok.com/@example/video/1",remindOn:day(0),lists:[L2]}),
+    mk(2,{category:"Places",url:"https://www.instagram.com/reel/example",lists:[L1]}),
+    mk(3,{category:"Places",url:"https://www.timeout.com/lisbon/time-out-market",remindOn:day(3),lists:[L1]}),
+    mk(4,{category:"Watch",done:true}),
+    mk(5,{category:"Shopping",url:"https://www.example-shop.com/linen-set",remindOn:day(5)}),
+    mk(6,{category:"Workouts",url:"https://www.youtube.com/watch?v=example"}),
+    mk(7,{category:"Read",url:"https://example.substack.com/p/reading-lists"}),
+    mk(8,{category:"Recipes",url:"https://www.bbcgoodfood.com/recipes/lemon-orzo",lists:[L2]})
+  ]};
+}
+function seedFor(){const s=sampleData();S.db.items=s.items.concat(S.db.items.filter(i=>!i.example));S.db.lists=S.db.lists.concat(s.lists)}
+
+/* ================= keyword sorting (multilingual) ================= */
+const RULES=[
+  ["Recipes",/recipe|cook|bake|baking|dinner|lunch|breakfast|ingredient|allrecipes|bbcgoodfood|nytcooking|seriouseats|tasty|food|sauce|pasta|soup|cake|orzo|curry|recette|cuisine|dîner|gâteau|receta|cocina|cena|comida|rezept|kochen|backen|abendessen|kuchen|receita|cozinhar|jantar|bolo/i],
+  ["Places",/maps\.google|goo\.gl\/maps|tripadvisor|airbnb|booking\.com|restaurant|cafe|café|\bbar\b|hotel|museum|beach|hike|trip|travel|visit|ramen|brunch|voyage|plage|musée|restaurante|viaje|playa|museo|reise|strand|urlaub|viagem|praia|museu/i],
+  ["Workouts",/workout|gym|yoga|pilates|exercise|stretch|mobility|running|\brun\b|hiit|strength|entraînement|musculation|étirement|ejercicio|entrenamiento|estiramiento|training|übung|dehnen|treino|exercício|alongamento|academia/i],
+  ["Watch",/netflix|imdb|primevideo|disneyplus|hulu|letterboxd|\bfilm\b|movie|series|season|documentary|watch|\btv\b|série|saison|película|temporada|serie|staffel|filme|assistir/i],
+  ["Shopping",/amazon\.|etsy|ebay|shop|store|\bbuy\b|price|sale|\$\d|£\d|€\d|\d\s?€|R\$|product|cart|acheter|prix|soldes|comprar|precio|rebajas|tienda|kaufen|preis|angebot|preço|promoção|loja/i],
+  ["Read",/medium\.com|substack|article|blog|news|\bbook\b|goodreads|\bread\b|wikipedia|essay|newsletter|livre|lire|artículo|libro|leer|artikel|buch|lesen|artigo|livro|\bler\b/i]
+];
+function classify(text,url){
+  const s=(url||"")+" "+(text||"");
+  let cat="Ideas";for(const [c,re] of RULES){if(re.test(s)){cat=c;break}}
+  if(cat==="Ideas"&&/youtube\.com|youtu\.be|tiktok|instagram/i.test(s))cat="Watch";
+  let title=(text||"").trim();
+  if(!title&&url){
+    try{const u=new URL(url);const slug=decodeURIComponent(u.pathname.split("/").filter(Boolean).pop()||"").replace(/[-_]+/g," ").replace(/\.\w+$/,"").trim();
+      title=slug&&!/^\d+$/.test(slug)&&slug.length>3?slug.charAt(0).toUpperCase()+slug.slice(1):domain(url)}catch{title=url}
+  }
+  const details=[];const price=s.match(/(R\$|[£$€])\s?\d[\d,.]*|\d[\d,.]*\s?€/);if(price)details.push({t:t("det.price",{p:price[0]}),done:false});
+  return {title:(title||"Screenshot").slice(0,80),category:cat,details};
+}
+
+/* ================= toast ================= */
+let toastT;
+function toast(msg,label,fn){
+  document.querySelector(".toast")?.remove();clearTimeout(toastT);
+  const el=document.createElement("div");el.className="toast";el.setAttribute("role","status");
+  const s=document.createElement("span");s.textContent=msg;el.append(s);
+  if(label){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{fn();el.remove()};el.append(b)}
+  document.body.append(el);toastT=setTimeout(()=>el.remove(),5500);
+}
+
+/* ================= reminders ================= */
+function checkReminders(silent){
+  if(!S.db)return;
+  const tdy=day();const fresh=[];
+  S.db.items.forEach(i=>{
+    if(!i.done&&i.remindOn&&i.remindOn<=tdy&&i.notifiedFor!==i.remindOn){
+      i.notifiedFor=i.remindOn;
+      const n={id:uid("n"),itemId:i.id,title:i.title,category:i.category,due:i.remindOn,at:Date.now(),read:false};
+      S.db.inbox.unshift(n);fresh.push(n);
+    }
+  });
+  if(!fresh.length)return;
+  S.db.inbox=S.db.inbox.slice(0,50);save();updateBadge();
+  if(!silent){
+    const f=fresh[0];
+    toast(fresh.length>1?tn("toast.remindersDue",fresh.length):t("toast.reminder",{title:f.title}),t("toast.view"),()=>{location.hash=fresh.length>1?"app":"item-"+f.itemId;if(fresh.length>1)openInbox()});
+  }
+  if(S.db.notifOn&&"Notification" in window&&Notification.permission==="granted"){
+    fresh.forEach(n=>{try{new Notification(t("notif.title"),{body:`${n.title} (${catName(n.category)})`})}catch{}});
+  }
+}
+setInterval(()=>{if(S.user)checkReminders()},30000);
+
+/* ================= shells ================= */
+function mkHeader(){
+  const u=S.user;
+  return `<header class="mk-head gut"><div class="wrap">
+    <a class="brand" href="#home">${LOGO}<b>Pocketful</b></a>
+    <nav aria-label="${t("nav.features")}"><button class="btn ghost" data-act="scroll" data-to="features">${t("nav.features")}</button><button class="btn ghost" data-act="scroll" data-to="how">${t("nav.how")}</button></nav>
+    ${langSelect("langTop")}
+    ${u?`<a class="btn primary" href="#app">${t("nav.openLibrary")}</a>`:`<a class="btn ghost hide-sm" href="#login">${t("nav.login")}</a><a class="btn primary" href="#signup">${t("nav.getStarted")}</a>`}
+  </div></header>`;
+}
+function appHeader(withSearch){
+  const unread=S.db.inbox.filter(n=>!n.read).length;
+  return `<header class="app-head gut"><div class="wrap">
+    <a class="brand" href="#app">${LOGO}<b>Pocketful</b></a>
+    ${withSearch?`<input class="search" id="search" type="search" placeholder="${t("app.search")}" aria-label="${t("app.search")}" value="${esc(ui.q)}">`:""}
+    <div class="head-right">
+      <button class="iconbtn" data-act="inbox" aria-label="${t("app.inboxAria",{n:unread})}" aria-expanded="${ui.inbox}">${ICON_BELL}<span class="badge" id="badge" ${unread?"":"hidden"}>${unread}</span></button>
+      <a class="avatar" href="#account" aria-label="${t("app.account")}" title="${esc(S.user.name)}">${esc((S.user.name||"?").trim().charAt(0).toUpperCase())}</a>
+    </div>
+  </div><div id="inboxSlot"></div></header>`;
+}
+function updateBadge(){const b=$("#badge");if(!b)return;const n=S.db.inbox.filter(x=>!x.read).length;b.textContent=n;b.hidden=!n;if(ui.inbox)renderInbox()}
+function openInbox(){ui.inbox=true;renderInbox()}
+function renderInbox(){
+  const slot=$("#inboxSlot");if(!slot)return;
+  document.querySelector('[data-act="inbox"]')?.setAttribute("aria-expanded",ui.inbox);
+  if(!ui.inbox){slot.innerHTML="";return}
+  const list=S.db.inbox;
+  slot.innerHTML=`<div class="inbox" role="dialog" aria-label="${t("inbox.title")}">
+    <div class="inbox-h"><b>${t("inbox.title")}</b>${list.some(n=>!n.read)?`<button class="btn sm" data-act="readall">${t("inbox.readAll")}</button>`:""}</div>
+    ${list.length?`<ul>${list.map(n=>`<li class="${n.read?"":"unread"}"><button data-act="opennote" data-id="${n.id}">
+      <small>${esc(catName(n.category))} · ${esc(t("inbox.due",{date:fmt(n.due)}))}</small><b>${esc(n.title)}</b><small>${n.read?"":t("inbox.new")+" · "}${esc(stamp(n.at))}</small></button></li>`).join("")}</ul>`
+      :`<p class="empty">${t("inbox.empty")}</p>`}
+  </div>`;
+}
+
+/* ================= views: marketing ================= */
+function viewHome(){
+  const dot=c=>`<span class="dot" style="background:${CAT[c].color}"></span>`;
+  root.innerHTML=mkHeader()+`
+  <section class="hero gut"><div class="wrap">
+    <div>
+      <p class="eyebrow">${t("hero.eyebrow")}</p>
+      <h1>${esc(t("hero.title")).replace(/\[(.+?)\]/,"<em>$1</em>")}</h1>
+      <p class="lede">${t("hero.lede")}</p>
+      <div class="cta-row">
+        ${S.user?`<a class="btn primary big" href="#app">${t("nav.openLibrary")}</a>`:`<a class="btn primary big" href="#signup">${t("hero.create")}</a><button class="btn big" data-act="demo">${t("hero.demo")}</button>`}
+      </div>
+      <p class="hint" style="margin-top:14px">${t("hero.note")}</p>
+    </div>
+    <div class="demo" aria-label="${t("demo.aria")}">
+      <div class="demo-input"><span>https://www.tiktok.com/@cook/video/gochujang-chickpeas</span><b>${t("comp.save")}</b></div>
+      <div class="demo-cards">
+        <div class="mini wide"><div class="row1">${t("demo.today")}</div><b>${t("ex.1t")}</b><span>${t("demo.c1s")}</span></div>
+        <div class="mini"><div class="row1">${dot("Places")}${catName("Places")}</div><b>${t("ex.2t")}</b><span>${t("demo.c2s")}</span></div>
+        <div class="mini"><div class="row1">${dot("Shopping")}${catName("Shopping")}</div><b>${t("ex.5t")}</b><span>${t("demo.c3s")}</span></div>
+        <div class="mini"><div class="row1">${dot("Watch")}${catName("Watch")}</div><b>${t("ex.4t")}</b><span>Apple TV+</span></div>
+        <div class="mini"><div class="row1">${dot("Workouts")}${catName("Workouts")}</div><b>${t("ex.6t")}</b><span>${t("demo.c5s")}</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band alt gut" id="features"><div class="wrap">
+    <h2>${t("feat.h")}</h2>
+    <p class="sub">${t("feat.sub")}</p>
+    <div class="features">
+      <div class="feature"><h3>${t("feat.1h")}</h3><p>${t("feat.1p")}</p>
+        <div class="tagrow">${CATS.map(c=>`<span class="pill"><span class="dot" style="background:${c.color};display:inline-block;margin-right:5px"></span>${catName(c.id)}</span>`).join("")}</div></div>
+      <div class="feature"><h3>${t("feat.2h")}</h3><p>${t("feat.2p")}</p></div>
+      <div class="feature"><h3>${t("feat.3h")}</h3><p>${t("feat.3p")}</p></div>
+      <div class="feature"><h3>${t("feat.4h")}</h3><p>${t("feat.4p")}</p></div>
+    </div>
+  </div></section>
+
+  <section class="band gut" id="how"><div class="wrap">
+    <h2>${t("how.h")}</h2>
+    <p class="sub">${t("how.sub")}</p>
+    <ol class="steps">
+      <li><b>${t("how.1b")}</b><span>${t("how.1s")}</span></li>
+      <li><b>${t("how.2b")}</b><span>${t("how.2s")}</span></li>
+      <li><b>${t("how.3b")}</b><span>${t("how.3s")}</span></li>
+    </ol>
+  </div></section>
+
+  <section class="band gut" style="padding-top:0"><div class="wrap">
+    <div class="closing"><h2>${t("closing.h")}</h2>${S.user?`<a class="btn big" href="#app">${t("nav.openLibrary")}</a>`:`<a class="btn big" href="#signup">${t("closing.btn")}</a>`}</div>
+  </div></section>
+  <footer class="ft gut"><div class="wrap"><span>${t("footer.1")}</span><span>${t("footer.2")}</span></div></footer>`;
+}
+
+function viewAuth(mode,err){
+  const sign=mode==="signup";
+  root.innerHTML=mkHeader()+`<section class="auth gut"><form class="auth-card" data-form="${mode}" novalidate>
+    <h1>${sign?t("auth.signupTitle"):t("auth.loginTitle")}</h1>
+    <p class="hint">${ui.afterLogin&&!sign?t("auth.continueHint"):sign?t("auth.signupHint"):t("auth.loginHint")}</p>
+    ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}
+    ${sign?`<label class="field">${t("auth.name")}<input id="f-name" name="name" autocomplete="name" required></label>`:""}
+    <label class="field">${t("auth.email")}<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+    <label class="field">${t("auth.password")}<input id="f-pw" name="pw" type="password" autocomplete="${sign?"new-password":"current-password"}" required ${sign?'minlength="6"':""}></label>
+    ${sign?`<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="f-seed" name="seed" checked> ${t("auth.seed")}</label>`:""}
+    <button class="btn primary big" type="submit">${sign?t("auth.createBtn"):t("auth.loginBtn")}</button>
+    <div class="divider">${t("auth.or")}</div>
+    <button class="btn" type="button" data-act="demo">${t("auth.useDemo")}</button>
+    <p class="hint" style="text-align:center">${sign?`${t("auth.haveAccount")} <a href="#login">${t("nav.login")}</a>`:`${t("auth.newHere")} <a href="#signup">${t("auth.createLink")}</a>`}</p>
+  </form></section>`;
+}
+
+function doSignup(f){
+  const name=f.name.value.trim(),email=f.email.value.trim().toLowerCase(),pw=f.pw.value;
+  if(!name)return viewAuth("signup",t("err.name"));
+  if(!/^\S+@\S+\.\S+$/.test(email))return viewAuth("signup",t("err.email"));
+  if(pw.length<6)return viewAuth("signup",t("err.pw"));
+  const us=users();if(us[email])return viewAuth("signup",t("err.exists"));
+  us[email]={name,email,pw,created:Date.now()};sset("pf:users",us);
+  const seed=f.seed.checked;
+  sset("pf:session",email);S.user=null;loadUser();
+  if(seed){seedFor();save()}
+  toast(t("toast.welcome",{name}));
+  location.hash="app";
+}
+function doLogin(f){
+  const email=f.email.value.trim().toLowerCase(),pw=f.pw.value;const u=users()[email];
+  if(!u||u.pw!==pw)return viewAuth("login",t("err.login"));
+  sset("pf:session",email);S.user=null;loadUser();
+  const to=ui.afterLogin||"app";ui.afterLogin=null;
+  if(location.hash.slice(1)===to)route();else location.hash=to;
+}
+function doDemo(){
+  const us=users();const email="demo@pocketful.app";
+  if(!us[email]){us[email]={name:"Demo",email,pw:"demo1234",created:Date.now()};sset("pf:users",us);sset("pf:session",email);S.user=null;loadUser();seedFor();save()}
+  else{sset("pf:session",email);S.user=null;loadUser()}
+  const to=ui.afterLogin||"app";ui.afterLogin=null;
+  if(location.hash.slice(1)===to)route();else location.hash=to;
+}
+
+/* ================= view: library ================= */
+function viewApp(){
+  root.innerHTML=appHeader(true)+`<div class="page gut"><div class="wrap">
+    <form class="composer" id="composer" data-form="save" autocomplete="off">
+      <div class="composer-row">
+        <input type="text" id="input" placeholder="${esc(t("comp.placeholder"))}" aria-label="${t("comp.aria")}">
+        <label class="btn file-label" for="file">${t("comp.screenshot")}<input type="file" id="file" accept="image/*" multiple data-change="file"></label>
+        <button class="btn primary" type="submit">${t("comp.save")}</button>
+      </div>
+      <div class="preview" id="preview" hidden></div>
+      <p class="hint" id="composerHint"></p>
+    </form>
+    <div class="layout"><nav class="rail" id="rail" aria-label="${t("rail.filters")}"></nav><main class="main" id="main"></main></div>
+  </div></div>
+  <dialog id="shareDlg" aria-labelledby="shTitle"></dialog>`;
+  const comp=$("#composer");
+  comp.addEventListener("dragover",e=>{e.preventDefault();comp.classList.add("drop")});
+  comp.addEventListener("dragleave",()=>comp.classList.remove("drop"));
+  comp.addEventListener("drop",e=>{e.preventDefault();comp.classList.remove("drop");takeFiles(e.dataTransfer.files)});
+  comp.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith("image/"));if(f.length){e.preventDefault();takeFiles(f)}});
+  renderPreview();
+  let qT;$("#search").addEventListener("input",e=>{clearTimeout(qT);qT=setTimeout(()=>{ui.q=e.target.value.trim().toLowerCase();renderMain()},150)});
+  renderLib();renderInbox();
+}
+function renderLib(){renderRail();renderMain();
+  const h=$("#composerHint");if(h){const l=curList();h.textContent=l?t("comp.hintList",{list:l.name}):t("comp.hint")}}
+function curList(){return ui.list&&S.db.lists.find(l=>l.id===ui.list)}
+function renderRail(){
+  const items=S.db.items;const open=items.filter(i=>!i.done);
+  const counts={All:open.length};CATS.forEach(c=>counts[c.id]=open.filter(i=>i.category===c.id).length);
+  const rail=$("#rail");if(!rail)return;
+  rail.innerHTML=`<h2>${t("rail.show")}</h2><div class="seg" role="group" aria-label="${t("rail.statusAria")}">
+    ${[["todo",t("rail.todo")],["done",t("rail.done")],["all",t("rail.all")]].map(([v,l])=>`<button type="button" data-act="status" data-v="${v}" aria-pressed="${ui.status===v}">${l}</button>`).join("")}</div>
+  <h2>${t("rail.categories")}</h2>
+  ${[{id:"All",color:"var(--ink)"},...CATS].map(c=>`<button type="button" class="cat-btn" data-act="cat" data-v="${c.id}" aria-pressed="${!ui.list&&ui.cat===c.id}"><span class="dot" style="background:${c.color}"></span>${c.id==="All"?t("rail.everything"):catName(c.id)}<span class="n">${counts[c.id]||0}</span></button>`).join("")}
+  <h2>${t("rail.collections")} <button type="button" data-act="newlist" aria-label="${t("rail.newAria")}">${t("rail.new")}</button></h2>
+  ${ui.newList?`<form class="newlist" data-form="newlist"><input id="newListName" placeholder="${esc(t("rail.newPh"))}" aria-label="${t("list.nameAria")}" maxlength="40"><button class="btn sm primary" type="submit">${t("rail.add")}</button></form>`:""}
+  ${S.db.lists.map(l=>`<a class="cat-btn" href="#list-${l.id}" ${ui.list===l.id?'aria-current="page"':""}>${ICON_LIST}${esc(l.name)}${l.shared?`<span class="pill">${t("rail.shared")}</span>`:""}<span class="n">${items.filter(i=>i.lists.includes(l.id)&&!i.done).length}</span></a>`).join("")}
+  ${!S.db.lists.length&&!ui.newList?`<p class="hint rail-hide" style="padding:4px 10px">${t("rail.listsHint")}</p>`:""}`;
+  if(ui.newList)$("#newListName")?.focus();
+}
+function matches(i){
+  if(ui.list&&!i.lists.includes(ui.list))return false;
+  if(!ui.list&&ui.cat!=="All"&&i.category!==ui.cat)return false;
+  if(ui.status==="todo"&&i.done)return false;
+  if(ui.status==="done"&&!i.done)return false;
+  if(ui.q){const s=[i.title,i.summary,i.note,i.url,i.category,catName(i.category),i.details.map(d=>d.t).join(" ")].join(" ").toLowerCase();if(!s.includes(ui.q))return false}
+  return true;
+}
+function renderMain(){
+  const main=$("#main");if(!main)return;
+  const list=curList();
+  const all=S.db.items;
+  let html="";
+  if(all.some(i=>i.example))html+=`<div class="banner"><span>${t("main.exBanner")}</span><button class="btn sm" data-act="clearex">${t("main.clearEx")}</button></div>`;
+  const soon=day(7);
+  const up=all.filter(i=>!i.done&&i.remindOn&&i.remindOn<=soon&&(!list||i.lists.includes(list.id))).sort((a,b)=>a.remindOn.localeCompare(b.remindOn));
+  if(up.length&&ui.status!=="done"&&!ui.q){
+    html+=`<section><div class="section-h"><h2>${t("main.comingUp")}</h2><span class="meta">${t("main.comingSub")}</span></div><div class="upnext">
+      ${up.map(i=>`<a class="up" href="#item-${i.id}"><small>${esc(when(i.remindOn))}</small><b>${esc(i.title)}</b><span>${esc(catName(i.category))}</span></a>`).join("")}</div></section>`;
+  }
+  const rows=all.filter(matches).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const stat=tn("count."+ui.status,rows.length);
+  let head;
+  if(list){
+    head=`<div class="section-h">${ui.renaming?`<form class="inline-form" data-form="rename"><input id="renameIn" value="${esc(list.name)}" aria-label="${t("list.nameAria")}" maxlength="40"><button class="btn sm primary" type="submit">${t("list.saveName")}</button><button class="btn sm" type="button" data-act="cancelrename">${t("list.cancel")}</button></form>`
+      :`<h2>${esc(list.name)}</h2><span class="meta">${stat}${list.shared?t("main.sharedSuffix"):""}</span>`}
+      <div class="tools"><button class="btn sm" data-act="share">${ICON_SHARE} ${t("list.share")}</button><button class="btn sm" data-act="rename">${t("list.rename")}</button><button class="btn sm danger" data-act="dellist">${t("list.delete")}</button></div></div>
+      ${ui.confirmDel?`<div class="confirm" style="margin-bottom:12px">${esc(t("list.confirmDel",{name:list.name}))} <button class="btn sm danger solid" data-act="dellistyes">${t("list.delYes")}</button><button class="btn sm" data-act="dellistno">${t("list.cancel")}</button></div>`:""}`;
+  }else{
+    head=`<div class="section-h"><h2>${ui.cat==="All"?t("rail.everything"):esc(catName(ui.cat))}</h2><span class="meta">${stat}</span></div>`;
+  }
+  let body;
+  if(rows.length)body=`<div class="grid">${rows.map(i=>card(i)).join("")}</div>`;
+  else if(ui.q)body=`<p class="empty-state">${esc(t("empty.search",{q:ui.q}))}</p>`;
+  else if(list)body=`<p class="empty-state">${ui.status==="done"?t("empty.listDone"):t("empty.list")}</p>`;
+  else if(!all.length)body=`<p class="empty-state">${t("empty.none")}<br><br><button class="btn sm" data-act="loadsample">${t("empty.load")}</button></p>`;
+  else body=`<p class="empty-state">${ui.status==="done"?t("empty.doneNone"):t("empty.allDone")}</p>`;
+  main.innerHTML=html+`<section>${head}${body}</section>`;
+  if(ui.renaming){const r=$("#renameIn");r.focus();r.select()}
+}
+function catOptions(sel){return CATS.map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${esc(catName(x.id))}</option>`).join("")}
+function card(i,ro){
+  const c=CAT[i.category]||CAT.Ideas;const due=!i.done&&i.remindOn&&i.remindOn<=day(7);
+  const tick=i.details.filter(d=>d.done).length;const imgs=i.images||[];
+  const lnames=ro?[]:i.lists.map(id=>S.db.lists.find(l=>l.id===id)).filter(Boolean);
+  return `<article class="card${i.done?" is-done":""}" id="card-${i.id}">
+    <div class="card-top"><span class="dot" style="background:${c.color}"></span>
+      ${ro?`<span class="pill">${esc(catName(c.id))}</span>`:`<select class="cat-select" data-change="cat" data-id="${i.id}" aria-label="${esc(t("card.catAria",{title:i.title}))}">${catOptions(c.id)}</select>`}
+      ${i.example&&!ro?`<span class="pill">${t("card.example")}</span>`:""}
+      ${due&&!ro?`<span class="pill due">${esc(when(i.remindOn))}</span>`:""}
+      ${i.done?`<span class="pill done">${esc(doneName(c.id))}</span>`:""}
+    </div>
+    <h3>${ro?esc(i.title):`<a href="#item-${i.id}">${esc(i.title)}</a>`}</h3>
+    ${i.url?`<div class="src">${esc(domain(i.url))}</div>`:""}
+    ${imgs.length?`<div class="cover">${ro?"":`<a href="#item-${i.id}" tabindex="-1" aria-hidden="true">`}<img class="thumb" alt="${esc(t("img.alt",{n:1,title:i.title}))}" src="${imgs[0]}">${imgs.length>1?`<span class="more-img">+${imgs.length-1}</span>`:""}${ro?"":"</a>"}</div>`:""}
+    ${i.summary?`<p>${esc(i.summary)}</p>`:""}
+    ${i.note&&i.note!==i.title?`<p>“${esc(i.note)}”</p>`:""}
+    ${i.details.length?`<ul class="mini-check">${i.details.slice(0,4).map(d=>`<li class="${d.done?"t":""}">${esc(d.t)}</li>`).join("")}${i.details.length>4?`<li style="list-style:none">${t("card.more",{n:i.details.length-4})}</li>`:""}</ul>${!ro&&tick?`<span class="hint">${t("card.ticked",{t:tick,n:i.details.length})}</span>`:""}`:""}
+    ${lnames.length?`<div class="listtags">${lnames.map(l=>`<a class="pill" style="text-decoration:none" href="#list-${l.id}">${esc(l.name)}</a>`).join("")}</div>`:""}
+    ${ro?(i.url?`<div class="actions"><a class="chip" href="${esc(i.url)}" target="_blank" rel="noopener">${t("card.openLink")}</a></div>`:""):`<div class="actions">
+      <button type="button" class="chip" data-act="toggle" data-id="${i.id}" aria-pressed="${!!i.done}">${i.done?"✓ ":""}${esc(doneName(c.id))}</button>
+      <a class="chip" href="#item-${i.id}">${t("card.details")}</a>
+      ${i.url?`<a class="chip" href="${esc(i.url)}" target="_blank" rel="noopener">${t("card.open")}</a>`:""}
+      <button type="button" class="chip end" data-act="del" data-id="${i.id}" aria-label="${esc(t("card.delAria",{title:i.title}))}">${t("card.delete")}</button>
+    </div>`}
+  </article>`;
+}
+
+/* composer */
+function shrink(file){return new Promise(res=>{const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.72))};
+  img.onerror=()=>{URL.revokeObjectURL(url);res("")};img.src=url})}
+async function takeFiles(list){
+  const fs=[...(list||[])].filter(f=>f&&f.type.startsWith("image/"));if(!fs.length)return;
+  const room=MAX_IMG-pendingImgs.length;
+  if(fs.length>room)toast(t("img.limit",{max:MAX_IMG}));
+  for(const f of fs.slice(0,Math.max(0,room))){const d=await shrink(f);if(d)pendingImgs.push(d)}
+  renderPreview();
+}
+function renderPreview(){
+  const p=$("#preview");if(!p)return;p.hidden=!pendingImgs.length;
+  p.innerHTML=pendingImgs.map((d,k)=>`<span class="pimg"><img alt="" src="${d}"><button type="button" class="pimg-x" data-act="rmpimg" data-k="${k}" aria-label="${esc(t("img.removeAria",{n:k+1}))}">✕</button></span>`).join("")+(pendingImgs.length?`<span>${esc(tn("comp.attached",pendingImgs.length))}</span>`:"");
+}
+function clearFile(){pendingImgs=[];const fi=$("#file");if(fi)fi.value="";renderPreview()}
+function doSave(){
+  const inp=$("#input");const raw=inp.value.trim();
+  if(!raw&&!pendingImgs.length){inp.focus();toast(t("comp.empty"));return}
+  const m=raw.match(/https?:\/\/\S+/i);const url=m?m[0]:"";const note=raw.replace(url,"").trim();
+  const r=classify(note,url);if(!note&&!url&&pendingImgs.length)r.title=t("img.title")+" · "+new Date().toLocaleDateString(LOCALE[lang],{day:"numeric",month:"short"});
+  const item={id:uid("s"),title:r.title,category:r.category,summary:"",details:r.details,url,note,images:pendingImgs.slice(),done:false,remindOn:"",lists:ui.list?[ui.list]:[],createdAt:Date.now()};
+  S.db.items.push(item);save();inp.value="";clearFile();
+  if(ui.status==="done")ui.status="todo";
+  if(!ui.list&&ui.cat!=="All"&&ui.cat!==item.category)ui.cat="All";
+  renderLib();
+  const cn=catName(item.category);
+  toast(ui.list?t("toast.savedToList",{cat:cn,list:curList().name}):t("toast.savedTo",{cat:cn}),t("toast.editDetails"),()=>location.hash="item-"+item.id);
+}
+function removeItem(id){
+  const idx=S.db.items.findIndex(i=>i.id===id);if(idx<0)return;
+  const [it]=S.db.items.splice(idx,1);save();
+  toast(t("toast.deleted"),t("toast.undo"),()=>{S.db.items.splice(idx,0,it);save();route()});
+}
+
+/* share dialog */
+function openShare(){
+  const l=curList();if(!l)return;const d=$("#shareDlg");
+  const link=location.href.split("#")[0]+"#shared-"+l.shareId;
+  d.innerHTML=`<h2 id="shTitle">${esc(t("share.title",{name:l.name}))}</h2>
+    <p class="hint">${t("share.hint")}</p>
+    <label class="switch"><input type="checkbox" id="shareOn" data-change="shareon" ${l.shared?"checked":""}> ${t("share.toggle")}</label>
+    ${l.shared?`<div class="linkbox"><input id="shareLink" readonly value="${esc(link)}" aria-label="${t("share.linkAria")}"><button class="btn primary" type="button" data-act="copyshare">${t("share.copy")}</button></div>
+      <p class="hint" id="shareMsg" style="margin-top:8px"></p>
+      <p class="hint" style="margin-top:8px"><a href="#shared-${l.shareId}" data-act="closeshare">${t("share.preview")}</a> · ${t("share.protoNote")}</p>`
+      :`<p class="hint">${t("share.off")}</p>`}
+    <div class="row"><button class="btn" type="button" data-act="closeshare">${t("share.done")}</button></div>`;
+  if(!d.open)d.showModal();
+}
+
+/* ================= view: item detail ================= */
+function viewItem(id){
+  const i=findItem(id);ui.itemId=id;
+  if(!i){root.innerHTML=appHeader(false)+`<div class="page gut"><div class="wrap"><a class="back" href="#app">${t("detail.back")}</a><p class="empty-state">${t("detail.gone")}</p></div></div>`;renderInbox();return}
+  const c=CAT[i.category]||CAT.Ideas;const tick=i.details.filter(d=>d.done).length;const dn=doneName(c.id);const imgs=i.images;
+  const cl=ui.list&&curList();
+  root.innerHTML=appHeader(false)+`<div class="page gut"><div class="wrap">
+    <a class="back" href="${cl?"#list-"+ui.list:"#app"}">${cl?esc(t("detail.backTo",{name:cl.name})):t("detail.back")}</a>
+    <div class="detail">
+      <div class="panel">
+        <div class="card-top"><span class="dot" style="background:${c.color}"></span>
+          <select class="cat-select" data-change="dcat" aria-label="${t("detail.category")}">${catOptions(c.id)}</select>
+          ${i.example?`<span class="pill">${t("card.example")}</span>`:""}${i.done?`<span class="pill done">${esc(dn)}</span>`:""}
+          <span class="saved-flag" id="savedFlag" style="opacity:0">${t("detail.saved")}</span></div>
+        <input class="title-in" id="d-title" data-input="title" value="${esc(i.title)}" aria-label="${t("detail.titleAria")}" maxlength="100">
+        ${i.url?`<a class="src" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url)}</a>`:""}
+        <div class="imgs" id="imgZone">
+          <div class="section-h" style="margin:0"><h3 class="sub-h">${t("img.title")}</h3><span class="meta">${imgs.length} / ${MAX_IMG}</span></div>
+          ${imgs.length?`<div class="gallery">${imgs.map((d,k)=>`<figure class="gimg${k===0?" is-cover":""}"><button type="button" class="gopen" data-act="imgopen" data-k="${k}" aria-label="${esc(t("img.openAria",{n:k+1}))}"><img alt="${esc(t("img.alt",{n:k+1,title:i.title}))}" src="${d}"></button>${k===0&&imgs.length>1?`<span class="pill cover-pill">${t("img.cover")}</span>`:""}<div class="gtools">${k?`<button type="button" class="chip sm" data-act="imgcover" data-k="${k}">${t("img.makeCover")}</button>`:""}<button type="button" class="chip sm" data-act="imgrm" data-k="${k}" aria-label="${esc(t("img.removeAria",{n:k+1}))}">${t("img.remove")}</button></div></figure>`).join("")}</div>`:""}
+          ${imgs.length<MAX_IMG?`<label class="add-img${imgs.length?"":" big"}" for="d-img"><input type="file" id="d-img" accept="image/*" multiple data-change="dimg">${ICON_IMG}<span><b>${t("img.add")}</b><small>${t("img.hint",{max:MAX_IMG})}</small></span></label>`:`<p class="hint">${t("img.limit",{max:MAX_IMG})}</p>`}
+        </div>
+        <label class="field">${t("detail.summary")}<textarea id="d-summary" data-input="summary" rows="2" placeholder="${esc(t("detail.summaryPh"))}">${esc(i.summary)}</textarea></label>
+        <label class="field">${t("detail.note")}<textarea id="d-note" data-input="note" rows="3" placeholder="${esc(t("detail.notePh"))}">${esc(i.note)}</textarea></label>
+        <div style="display:grid;gap:8px">
+          <div class="section-h" style="margin:0"><h3 class="sub-h">${t("detail.checklist")}</h3><span class="meta">${i.details.length?t("detail.checkProgress",{t:tick,n:i.details.length}):t("detail.checkEmpty")}</span></div>
+          ${i.details.length?`<ul class="check">${i.details.map((d,k)=>`<li class="${d.done?"t":""}"><input type="checkbox" id="ck-${k}" data-change="tick" data-k="${k}" ${d.done?"checked":""} aria-label="${esc(t("detail.doneAria",{t:d.t}))}"><input type="text" id="ct-${k}" data-input="checktext" data-k="${k}" value="${esc(d.t)}" aria-label="${t("detail.itemAria")}"><button class="x" type="button" data-act="rmcheck" data-k="${k}" aria-label="${esc(t("detail.removeAria",{t:d.t}))}">✕</button></li>`).join("")}</ul>`:""}
+          <form class="inline-form" data-form="addcheck"><input id="d-add" placeholder="${esc(t("detail.addPh"))}" aria-label="${t("detail.newItemAria")}" style="flex:1 1 200px"><button class="btn sm" type="submit">${t("detail.add")}</button></form>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="panel"><h2>${t("detail.status")}</h2>
+          <button class="btn done-btn" data-act="dtoggle" aria-pressed="${!!i.done}">${i.done?"✓ "+esc(dn):esc(t("detail.markAs",{done:dn}))}</button>
+          ${i.url?`<a class="btn" href="${esc(i.url)}" target="_blank" rel="noopener">${t("detail.openOriginal")}</a>`:""}
+        </div>
+        <div class="panel"><h2>${t("detail.reminder")}</h2>
+          <input class="date-in" type="date" id="d-remind" data-change="dremind" value="${esc(i.remindOn||"")}" aria-label="${t("detail.remindAria")}">
+          <div class="quick">
+            <button class="chip" data-act="quick" data-q="0">${t("q.today")}</button><button class="chip" data-act="quick" data-q="1">${t("q.tomorrow")}</button>
+            <button class="chip" data-act="quick" data-q="sat">${t("q.weekend")}</button><button class="chip" data-act="quick" data-q="7">${t("q.nextWeek")}</button>
+            ${i.remindOn?`<button class="chip" data-act="quick" data-q="clear">${t("q.clear")}</button>`:""}
+          </div>
+          <p class="hint">${i.remindOn?esc(t(i.remindOn<day()?"detail.overdue":"detail.remindOn",{date:fmt(i.remindOn,true)})):t("detail.noRemind")}</p>
+        </div>
+        <div class="panel"><h2>${t("detail.collections")}</h2>
+          ${S.db.lists.length?`<div class="lists-check">${S.db.lists.map(l=>`<label><input type="checkbox" id="dl-${l.id}" data-change="dlist" data-l="${l.id}" ${i.lists.includes(l.id)?"checked":""}>${esc(l.name)}</label>`).join("")}</div>`:`<p class="hint">${t("detail.noLists")}</p>`}
+          <form class="inline-form" data-form="dnewlist"><input id="d-newlist" placeholder="${esc(t("detail.newListPh"))}" aria-label="${t("rail.newAria")}" maxlength="40" style="flex:1 1 120px"><button class="btn sm" type="submit">${t("detail.add")}</button></form>
+        </div>
+        <div class="panel"><h2>${t("detail.about")}</h2>
+          <dl class="kv"><dt>${t("detail.savedOn")}</dt><dd>${esc(new Date(i.createdAt).toLocaleDateString(LOCALE[lang],{day:"numeric",month:"long",year:"numeric"}))}</dd>${i.url?`<dt>${t("detail.from")}</dt><dd>${esc(domain(i.url))}</dd>`:""}</dl>
+          <button class="btn danger" data-act="ddel">${t("detail.delete")}</button>
+        </div>
+      </aside>
+    </div>
+  </div></div>
+  <dialog id="lightbox" class="lightbox" aria-label="${t("img.title")}"></dialog>`;
+  const z=$("#imgZone");
+  z.addEventListener("dragover",e=>{e.preventDefault();z.classList.add("drop")});
+  z.addEventListener("dragleave",()=>z.classList.remove("drop"));
+  z.addEventListener("drop",e=>{e.preventDefault();z.classList.remove("drop");addImages(e.dataTransfer.files)});
+  renderInbox();
+}
+async function addImages(list){
+  const i=findItem(ui.itemId);if(!i)return;
+  const fs=[...(list||[])].filter(f=>f&&f.type.startsWith("image/"));if(!fs.length)return;
+  const room=MAX_IMG-i.images.length;if(room<=0){toast(t("img.limit",{max:MAX_IMG}));return}
+  const out=[];for(const f of fs.slice(0,room)){const d=await shrink(f);if(d)out.push(d)}
+  if(!out.length)return;
+  editItem(x=>x.images.push(...out));
+  toast(fs.length>room?t("img.limit",{max:MAX_IMG}):tn("img.added",out.length));
+}
+let lbK=0;
+function openLightbox(k){
+  const i=findItem(ui.itemId);const d=$("#lightbox");if(!i||!d||!i.images.length)return;
+  const n=i.images.length;lbK=((k%n)+n)%n;
+  d.innerHTML=`<div class="lb-top"><span class="meta">${lbK+1} / ${n}</span><button class="btn sm" type="button" data-act="lbclose">${t("img.close")}</button></div>
+    <img src="${i.images[lbK]}" alt="${esc(t("img.alt",{n:lbK+1,title:i.title}))}">
+    ${n>1?`<div class="lb-nav"><button class="btn" type="button" data-act="lbprev">← ${t("img.prev")}</button><button class="btn" type="button" data-act="lbnext">${t("img.next")} →</button></div>`:""}`;
+  if(!d.open)d.showModal();
+}
+let flagT;
+function flagSaved(){const f=$("#savedFlag");if(!f)return;f.style.opacity=1;clearTimeout(flagT);flagT=setTimeout(()=>f.style.opacity=0,1200)}
+function editItem(fn,rerender=true){const i=findItem(ui.itemId);if(!i)return;fn(i);delete i.example;save();if(rerender){const y=scrollY;viewItem(i.id);scrollTo(0,y)}flagSaved()}
+
+/* ================= view: account ================= */
+let acctMsg={},exportText="",exportKind="csv";
+function viewAccount(){
+  const u=S.user;const perm="Notification" in window?Notification.permission:"unsupported";
+  const items=S.db.items;const mode=sget("pf:mode","auto");const pal=sget("pf:palette","slate");const off=offset();
+  if(exportText)exportText=exportKind==="json"?toJSON():toCSV();
+  root.innerHTML=appHeader(false)+`<div class="page gut"><div class="wrap">
+    <a class="back" href="#app">${t("detail.back")}</a>
+    <div class="section-h" style="margin:0"><h2 style="font-size:30px">${t("acct.title")}</h2></div>
+    <div class="acct">
+      <div class="panel full" id="appearance"><h3>${t("acct.appearance")}</h3>
+        <div class="appear">
+          <div class="field-group"><span class="lbl">${t("lang.label")}</span>${langSelect("langAcct")}<p class="hint">${t("acct.langHint")}</p></div>
+          <div class="field-group"><span class="lbl" id="modeLbl">${t("acct.mode")}</span>
+            <div class="seg" role="group" aria-labelledby="modeLbl">${["auto","light","dark"].map(m=>`<button type="button" data-act="mode" data-v="${m}" aria-pressed="${mode===m}">${t("mode."+m)}</button>`).join("")}</div></div>
+          <div class="field-group wide"><span class="lbl" id="palLbl">${t("acct.palette")}</span>
+            <div class="swatches" role="group" aria-labelledby="palLbl">${PALETTES.map(p=>`<button type="button" class="sw" data-act="palette" data-p="${p}" aria-pressed="${pal===p}"><i aria-hidden="true"></i>${t("pal."+p)}</button>`).join("")}</div>
+            <p class="hint">${t("acct.paletteHint")}</p></div>
+        </div>
+      </div>
+      <form class="panel" data-form="profile"><h3>${t("acct.profile")}</h3>
+        <label class="field">${t("acct.name")}<input id="a-name" name="name" value="${esc(u.name)}"></label>
+        <label class="field">${t("acct.email")}<input id="a-email" value="${esc(u.email)}" disabled></label>
+        ${acctMsg.profile?`<p class="ok" role="status">${t("acct.profileSaved")}</p>`:""}
+        <div class="cta-row"><button class="btn primary" type="submit">${t("acct.saveProfile")}</button><button class="btn" type="button" data-act="logout">${t("acct.logout")}</button></div>
+      </form>
+      <div class="panel"><h3>${t("acct.notifs")}</h3>
+        <p class="hint">${t("acct.notifHint")}</p>
+        <dl class="kv"><dt>${t("acct.browserNotifs")}</dt><dd>${S.db.notifOn&&perm==="granted"?t("st.on"):perm==="denied"?t("st.blocked"):perm==="unsupported"?t("st.unsupported"):t("st.off")}</dd>
+        <dt>${t("acct.sent")}</dt><dd>${S.db.inbox.length}</dd></dl>
+        ${acctMsg.notif?`<p class="${acctMsg.notifOk?"ok":"err"}" role="status">${t(acctMsg.notif)}</p>`:""}
+        <div class="cta-row">${S.db.notifOn?`<button class="btn" data-act="notifoff">${t("acct.notifOff")}</button>`:`<button class="btn primary" data-act="notifon">${t("acct.notifOn")}</button>`}
+        <button class="btn" data-act="clearinbox">${t("acct.clearInbox")}</button></div>
+      </div>
+      <div class="panel full"><h3>${t("acct.tools")}</h3>
+        <p class="hint">${t("acct.toolsHint")}</p>
+        <div class="daybox"><button class="btn sm" data-act="dayshift" data-n="-1">${t("acct.minus1")}</button><output id="dayOut">${esc(fmt(day(),true))}</output><button class="btn sm" data-act="dayshift" data-n="1">${t("acct.plus1")}</button><button class="btn sm" data-act="dayshift" data-n="7">${t("acct.plus7")}</button>${off?`<button class="btn sm" data-act="dayshift" data-n="reset">${t("acct.realToday")}</button><span class="pill due">${t("acct.pretending",{n:(off>0?"+":"")+off})}</span>`:""}</div>
+        <div class="cta-row"><button class="btn" data-act="loadsample">${t("acct.addEx")}</button><button class="btn" data-act="clearex">${t("acct.rmEx")}</button><button class="btn danger" data-act="wipe">${t("acct.wipe")}</button></div>
+        ${acctMsg.wipe?`<div class="confirm">${t("acct.wipeConfirm",{n:items.length,l:S.db.lists.length})} <button class="btn sm danger solid" data-act="wipeyes">${t("acct.wipeYes")}</button><button class="btn sm" data-act="wipeno">${t("list.cancel")}</button></div>`:""}
+      </div>
+      <div class="panel full"><h3>${t("acct.export")}</h3>
+        <p class="hint">${t("acct.exportHint")}</p>
+        <div class="cta-row"><button class="btn" data-act="exp" data-f="csv">${t("acct.showCsv")}</button><button class="btn" data-act="exp" data-f="json">${t("acct.showJson")}</button><button class="btn primary" data-act="copyexp">${t("acct.copy")}</button><span class="hint" id="expMsg"></span></div>
+        <textarea class="mono" id="expText" readonly aria-label="${t("acct.export")}">${esc(exportText||toCSV())}</textarea>
+      </div>
+      <div class="panel full"><h3>${t("acct.delete")}</h3>
+        <p class="hint">${t("acct.deleteHint")}</p>
+        ${acctMsg.delacct?`<div class="confirm">${t("acct.deleteConfirm")} <button class="btn sm danger solid" data-act="delacctyes">${t("acct.deleteYes")}</button><button class="btn sm" data-act="delacctno">${t("list.cancel")}</button></div>`:`<div><button class="btn danger" data-act="delacct">${t("acct.delete")}</button></div>`}
+      </div>
+    </div>
+  </div></div>`;
+  renderInbox();
+}
+function toCSV(){
+  const head=["title","category","link","note","summary","checklist","done","remind_on","collections","saved_on"];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  return [head.join(",")].concat(S.db.items.map(i=>[i.title,i.category,i.url,i.note,i.summary,i.details.map(d=>(d.done?"[x] ":"[ ] ")+d.t).join("; "),i.done?"yes":"no",i.remindOn||"",i.lists.map(id=>S.db.lists.find(l=>l.id===id)?.name).filter(Boolean).join("; "),new Date(i.createdAt||0).toISOString().slice(0,10)].map(q).join(","))).join("\n");
+}
+function toJSON(){return JSON.stringify({collections:S.db.lists.map(({id,name,shared})=>({id,name,shared})),saves:S.db.items.map(({images,notifiedFor,...r})=>({...r,images:(images||[]).length}))},null,2)}
+
+/* ================= view: shared ================= */
+function viewShared(sid){
+  const snap=sget("pf:share:"+sid,null);
+  root.innerHTML=mkHeader()+`<div class="page gut"><div class="wrap">
+    ${snap?`<div class="shared-hero"><p class="eyebrow">${t("shared.eyebrow")}</p><h1>${esc(snap.name)}</h1>
+      <p class="hint">${esc(tn("shared.by",snap.items.length,{owner:snap.owner,date:stamp(snap.updated)}))}</p></div>
+      ${snap.items.length?`<div class="grid">${snap.items.map(i=>card(i,true)).join("")}</div>`:`<p class="empty-state">${t("shared.empty")}</p>`}
+      <div class="closing" style="margin-top:20px"><h2>${t("shared.cta")}</h2><a class="btn big" href="${S.user?"#app":"#signup"}">${S.user?t("shared.back"):t("shared.make")}</a></div>`
+    :`<div class="shared-hero"><h1>${t("shared.goneH")}</h1><p class="hint">${t("shared.goneP")}</p></div><a class="btn primary" href="#home">${t("shared.go")}</a>`}
+  </div></div>`;
+}
+
+/* ================= router ================= */
+function route(keepScroll){
+  loadUser();
+  const h=decodeURIComponent(location.hash.slice(1));
+  ui.inbox=false;document.querySelector("dialog[open]")?.close();
+  const top=()=>{if(!keepScroll)scrollTo(0,0)};
+  const needAuth=()=>{if(!S.user){ui.afterLogin=h;viewAuth("login");return true}return false};
+  if(h.startsWith("shared-")){viewShared(h.slice(7));return top()}
+  if(h==="signup"||h==="login"){if(S.user){location.hash="app";return}viewAuth(h);return top()}
+  if(h.startsWith("item-")){if(needAuth())return;checkReminders(true);viewItem(h.slice(5));return top()}
+  if(h.startsWith("list-")){if(needAuth())return;ui.list=h.slice(5);ui.renaming=false;ui.confirmDel=false;checkReminders();viewApp();return top()}
+  if(h==="app"){if(needAuth())return;ui.list=null;ui.renaming=false;ui.confirmDel=false;checkReminders();viewApp();return}
+  if(h==="account"){if(needAuth())return;if(!keepScroll){acctMsg={};exportText=""}checkReminders(true);viewAccount();return top()}
+  viewHome();
+}
+window.addEventListener("hashchange",()=>route());
+function rerenderKeep(){const y=scrollY;route(true);scrollTo(0,y)}
+
+/* ================= events (delegated) ================= */
+root.addEventListener("click",async e=>{
+  if(e.target.id==="lightbox"){e.target.close();return}
+  if(ui.inbox&&!e.target.closest(".inbox")&&!e.target.closest('[data-act="inbox"]')){ui.inbox=false;renderInbox()}
+  const a=e.target.closest("[data-act]");if(!a)return;
+  const act=a.dataset.act,id=a.dataset.id;
+  const rerender=()=>{if($("#main"))renderLib();else route()};
+  switch(act){
+    case "scroll":document.getElementById(a.dataset.to)?.scrollIntoView({behavior:"smooth"});break;
+    case "demo":doDemo();break;
+    case "status":ui.status=a.dataset.v;renderLib();break;
+    case "cat":ui.cat=a.dataset.v;if(ui.list){location.hash="app"}else renderLib();break;
+    case "newlist":ui.newList=!ui.newList;renderRail();break;
+    case "toggle":{const i=findItem(id);i.done=!i.done;delete i.example;save();renderLib();if(i.done)toast(t("toast.marked",{done:doneName(i.category)}),t("toast.undo"),()=>{i.done=false;save();renderLib()});break}
+    case "del":removeItem(id);renderLib();break;
+    case "rmfile":clearFile();break;
+    case "rmpimg":pendingImgs.splice(+a.dataset.k,1);renderPreview();break;
+    case "imgopen":openLightbox(+a.dataset.k);break;
+    case "imgcover":editItem(i=>{const [x]=i.images.splice(+a.dataset.k,1);i.images.unshift(x)});break;
+    case "imgrm":editItem(i=>i.images.splice(+a.dataset.k,1));break;
+    case "lbprev":openLightbox(lbK-1);break;
+    case "lbnext":openLightbox(lbK+1);break;
+    case "lbclose":$("#lightbox")?.close();break;
+    case "clearex":{const n=S.db.items.filter(i=>i.example).length;S.db.items=S.db.items.filter(i=>!i.example);save();toast(n?tn("toast.removedEx",n):t("toast.noEx"));rerender();break}
+    case "loadsample":seedFor();save();toast(t("toast.exAdded"));rerender();break;
+    case "inbox":ui.inbox=!ui.inbox;renderInbox();break;
+    case "readall":S.db.inbox.forEach(n=>n.read=true);save();updateBadge();renderInbox();break;
+    case "opennote":{const n=S.db.inbox.find(x=>x.id===id);n.read=true;save();ui.inbox=false;updateBadge();renderInbox();if(findItem(n.itemId))location.hash="item-"+n.itemId;else toast(t("toast.saveGone"));break}
+    case "share":openShare();break;
+    case "closeshare":$("#shareDlg")?.close();break;
+    case "copyshare":{const inp=$("#shareLink");try{await navigator.clipboard.writeText(inp.value);$("#shareMsg").textContent=t("share.copied")}catch{inp.select();$("#shareMsg").textContent=t("share.selected")}break}
+    case "rename":ui.renaming=true;renderMain();break;
+    case "cancelrename":ui.renaming=false;renderMain();break;
+    case "dellist":ui.confirmDel=true;renderMain();break;
+    case "dellistno":ui.confirmDel=false;renderMain();break;
+    case "dellistyes":{const l=curList();S.db.lists=S.db.lists.filter(x=>x.id!==l.id);S.db.items.forEach(i=>i.lists=i.lists.filter(x=>x!==l.id));sset("pf:share:"+l.shareId,null);save();toast(t("toast.listDeleted",{name:l.name}));location.hash="app";break}
+    /* detail */
+    case "dtoggle":editItem(i=>i.done=!i.done);break;
+    case "rmcheck":editItem(i=>i.details.splice(+a.dataset.k,1));break;
+    case "quick":{const q=a.dataset.q;editItem(i=>{i.remindOn=q==="clear"?"":q==="sat"?nextSat():day(+q)});checkReminders();break}
+    case "ddel":{const iid=ui.itemId;removeItem(iid);location.hash=ui.list?"list-"+ui.list:"app";break}
+    /* appearance */
+    case "mode":sset("pf:mode",a.dataset.v);applyPrefs();rerenderKeep();break;
+    case "palette":sset("pf:palette",a.dataset.p);applyPrefs();rerenderKeep();break;
+    /* account */
+    case "logout":sset("pf:session",null);S.user=null;S.db=null;toast(t("toast.loggedOut"));location.hash="home";break;
+    case "notifon":{
+      if(!("Notification" in window)){acctMsg={notif:"notif.unsupported",notifOk:false};rerenderKeep();break}
+      try{const p=await Notification.requestPermission();
+        if(p==="granted"){S.db.notifOn=true;save();acctMsg={notif:"notif.on",notifOk:true};try{new Notification("Pocketful",{body:t("notif.testBody")})}catch{}}
+        else acctMsg={notif:"notif.blocked",notifOk:false};
+      }catch{acctMsg={notif:"notif.cant",notifOk:false}}
+      rerenderKeep();break}
+    case "notifoff":S.db.notifOn=false;save();acctMsg={notif:"notif.off",notifOk:true};rerenderKeep();break;
+    case "clearinbox":S.db.inbox=[];save();acctMsg={};rerenderKeep();break;
+    case "dayshift":{const n=a.dataset.n;sset("pf:offset",n==="reset"?0:offset()+Number(n));acctMsg={};checkReminders();rerenderKeep();break}
+    case "wipe":acctMsg={wipe:true};rerenderKeep();break;
+    case "wipeno":acctMsg={};rerenderKeep();break;
+    case "wipeyes":S.db.lists.forEach(l=>sset("pf:share:"+l.shareId,null));S.db.items=[];S.db.lists=[];S.db.inbox=[];save();acctMsg={};exportText="";toast(t("toast.allDeleted"));rerenderKeep();break;
+    case "exp":exportKind=a.dataset.f;exportText=exportKind==="json"?toJSON():toCSV();$("#expText").value=exportText;$("#expMsg").textContent=exportKind==="json"?t("acct.showingJson"):t("acct.showingCsv");break;
+    case "copyexp":{const tx=$("#expText");try{await navigator.clipboard.writeText(tx.value);$("#expMsg").textContent=t("acct.copied")}catch{tx.select();$("#expMsg").textContent=t("acct.selected")}break}
+    case "delacct":acctMsg={delacct:true};rerenderKeep();break;
+    case "delacctno":acctMsg={};rerenderKeep();break;
+    case "delacctyes":{const em=S.user.email;S.db.lists.forEach(l=>sset("pf:share:"+l.shareId,null));const us=users();delete us[em];sset("pf:users",us);sset("pf:db:"+em,null);sset("pf:session",null);S.user=null;S.db=null;toast(t("toast.accDeleted"));location.hash="home";break}
+  }
+});
+root.addEventListener("change",e=>{
+  const el=e.target,c=el.dataset.change;if(!c)return;
+  switch(c){
+    case "lang":lang=el.value;sset("pf:lang",lang);applyPrefs();rerenderKeep();document.getElementById(el.id)?.focus();break;
+    case "file":takeFiles(el.files);el.value="";break;
+    case "dimg":addImages(el.files);break;
+    case "cat":{const i=findItem(el.dataset.id);i.category=el.value;delete i.example;save();renderLib();toast(t("toast.moved",{cat:catName(el.value)}));break}
+    case "shareon":{const l=curList();l.shared=el.checked;if(!l.shared)sset("pf:share:"+l.shareId,null);save();openShare();renderLib();break}
+    case "dcat":editItem(i=>i.category=el.value);break;
+    case "tick":editItem(i=>i.details[+el.dataset.k].done=el.checked);break;
+    case "dremind":editItem(i=>i.remindOn=el.value);checkReminders();break;
+    case "dlist":editItem(i=>{const l=el.dataset.l;i.lists=el.checked?[...new Set([...i.lists,l])]:i.lists.filter(x=>x!==l)});break;
+  }
+});
+let inT;
+root.addEventListener("input",e=>{
+  const el=e.target,f=el.dataset.input;if(!f)return;
+  clearTimeout(inT);inT=setTimeout(()=>editItem(i=>{
+    if(f==="checktext")i.details[+el.dataset.k].t=el.value;
+    else if(f==="title")i.title=el.value.trim()||"—";
+    else i[f]=el.value;
+  },false),350);
+});
+root.addEventListener("submit",e=>{
+  const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();
+  switch(k){
+    case "signup":doSignup(f);break;
+    case "login":doLogin(f);break;
+    case "save":doSave();break;
+    case "newlist":{const n=$("#newListName").value.trim();if(!n)return;const l={id:uid("l"),name:n,shared:false,shareId:uid("x")};S.db.lists.push(l);save();ui.newList=false;location.hash="list-"+l.id;break}
+    case "rename":{const n=$("#renameIn").value.trim();if(n){curList().name=n;save()}ui.renaming=false;renderLib();break}
+    case "addcheck":{const v=$("#d-add").value.trim();if(!v)return;editItem(i=>i.details.push({t:v,done:false}));$("#d-add").focus();break}
+    case "dnewlist":{const n=$("#d-newlist").value.trim();if(!n)return;const l={id:uid("l"),name:n,shared:false,shareId:uid("x")};S.db.lists.push(l);editItem(i=>i.lists.push(l.id));toast(t("toast.addedNewList",{name:n}));break}
+    case "profile":{const n=f.name.value.trim();if(!n)return;S.user.name=n;const us=users();us[S.user.email].name=n;sset("pf:users",us);save();acctMsg={profile:true};rerenderKeep();break}
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&ui.inbox){ui.inbox=false;renderInbox()}
+  if($("#lightbox")?.open){if(e.key==="ArrowLeft")openLightbox(lbK-1);if(e.key==="ArrowRight")openLightbox(lbK+1)}
+});
+document.addEventListener("paste",e=>{
+  if(!location.hash.startsWith("#item-")||e.target.closest?.("input,textarea"))return;
+  const f=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith("image/"));if(f.length){e.preventDefault();addImages(f)}
+});
+
+route();
+</script>
+</body>
+</html>
