@@ -1,6 +1,6 @@
-# Pocketful
+# Favie
 
-A clickable prototype of Pocketful: save links, notes and images to read, cook, visit, watch, buy or do later.
+A clickable prototype of Favie: save links, notes and images to read, cook, visit, watch, buy or do later.
 
 **Live site:** https://alisonlavenant.github.io/pocketful/
 
